@@ -124,11 +124,20 @@ export async function fetchGitHubContributions(username: string) {
 
 export async function fetchGitHubStars(repoFullName) {
   if (!repoFullName) return null;
+  const token = process.env.GITHUB_TOKEN;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "portfolio-web",
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
-    const res = await fetch(
-      `${GITHUB_REST_ENDPOINT}/repos/${repoFullName}`,
-      { next: { revalidate: 3600 } }
-    );
+    const res = await fetch(`${GITHUB_REST_ENDPOINT}/repos/${repoFullName}`, {
+      headers,
+      next: { revalidate: 3600 },
+    });
     if (!res.ok) return null;
     const data = await res.json();
     return data.stargazers_count ?? null;
