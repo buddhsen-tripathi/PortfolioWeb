@@ -10,6 +10,7 @@ export async function getAllBlogPosts() {
     excerpt: post.excerpt,
     type: post.type,
     url: post.url,
+    cover: post.cover,
   }));
 }
 

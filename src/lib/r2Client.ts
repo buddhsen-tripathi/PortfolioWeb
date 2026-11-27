@@ -201,6 +201,19 @@ function isR2Configured() {
   );
 }
 
+async function resolvePostCover(slug: string, frontmatterCover?: unknown): Promise<string | undefined> {
+  if (typeof frontmatterCover === "string" && frontmatterCover.trim()) {
+    return frontmatterCover.trim();
+  }
+  try {
+    const localCover = path.join(process.cwd(), "public", "blog-images", "covers", `${slug}.png`);
+    await access(localCover);
+    return `/blog-images/covers/${slug}.png`;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function getBlogPostFromS3(slug) {
   if (isR2Configured()) {
     try {
@@ -217,9 +230,10 @@ export async function getBlogPostFromS3(slug) {
         const formattedDate = data.date
           ? convertDateFormat(data.date)
           : convertDateFormat(new Date().toISOString());
+        const cover = await resolvePostCover(slug, data.cover);
         return {
           content: mdxContent,
-          data: { ...data, date: formattedDate, slug },
+          data: { ...data, date: formattedDate, slug, ...(cover ? { cover } : {}) },
         };
       }
     } catch {
@@ -236,10 +250,11 @@ export async function getBlogPostFromS3(slug) {
     const formattedDate = data.date
       ? convertDateFormat(data.date)
       : convertDateFormat(new Date().toISOString());
+    const cover = await resolvePostCover(slug, data.cover);
 
     return {
       content: mdxContent,
-      data: { ...data, date: formattedDate, slug },
+      data: { ...data, date: formattedDate, slug, ...(cover ? { cover } : {}) },
     };
   } catch (error) {
     console.error("Error fetching blog post:", error);
@@ -300,6 +315,7 @@ async function getLocalBlogPosts() {
           const content = await fs.readFile(filePath, "utf8");
           const { data } = matter(content);
           const slug = file.replace(/\.mdx$/, "");
+          const cover = await resolvePostCover(slug, data.cover);
 
           return {
             title: data.title,
@@ -307,6 +323,7 @@ async function getLocalBlogPosts() {
             date: convertDateFormat(data.date),
             slug,
             type: data.type,
+            ...(cover ? { cover } : {}),
           };
         })
     );

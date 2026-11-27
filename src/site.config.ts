@@ -72,6 +72,7 @@ export type ExternalArticleEntry = {
   date: string;
   type: "technical" | "personal" | string;
   url: string;
+  cover?: string;
 };
 
 export interface SiteConfig {

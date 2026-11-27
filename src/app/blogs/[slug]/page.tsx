@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import remarkFrontmatter from "remark-frontmatter";
@@ -26,11 +27,15 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const [{ data }, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
 
+  const rawCover = (data as { cover?: unknown }).cover;
+  const cover = typeof rawCover === "string" && rawCover.trim() ? rawCover.trim() : undefined;
+  const ogImage = cover ?? config.assets.blogOgImage;
+
   const meta = buildMetadata({
     title: data.title,
     description: data.excerpt,
     path: `/blogs/${data.slug}`,
-    image: config.assets.blogOgImage,
+    image: ogImage,
     config,
   });
 
@@ -49,6 +54,10 @@ export default async function BlogPost({ params }) {
   const { slug } = await params;
   const [{ content, data }, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
 
+  const rawCover = (data as { cover?: unknown }).cover;
+  const cover = typeof rawCover === "string" && rawCover.trim() ? rawCover.trim() : undefined;
+  const ogImage = cover ?? config.assets.blogOgImage;
+
   const blogPostJsonLd = getBlogPostingSchema(
     {
       title: data.title,
@@ -56,6 +65,7 @@ export default async function BlogPost({ params }) {
       date: data.date,
       updated: (data as { updated?: string }).updated,
       slug: data.slug,
+      image: ogImage,
     },
     config
   );
@@ -98,6 +108,21 @@ export default async function BlogPost({ params }) {
             </>
           }
         />
+
+        {cover && (
+          <div className="border-border border-b border-dashed px-6 py-6">
+            <div className="border-border relative aspect-[1200/630] w-full overflow-hidden rounded-md border">
+              <Image
+                src={cover}
+                alt={data.title}
+                fill
+                unoptimized
+                priority
+                className="object-cover"
+              />
+            </div>
+          </div>
+        )}
 
         {content && <TableOfContents content={content} />}
 
