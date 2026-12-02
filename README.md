@@ -9,6 +9,88 @@ An open-source portfolio and blog that you make yours by editing one config file
 
 The repo holds only code and demo defaults. Your content (the site config, blog posts, project write-ups and images) lives in your own Cloudflare R2 bucket, so your fork can stay public without publishing anything about you in git. Fork it, fill in the config and deploy. Every page, title, social card, sitemap entry and search-engine profile is built from your details.
 
+## Set it up with a coding agent
+
+Fork the repo, clone your fork, open the folder in any coding agent, and paste this prompt. The agent asks you a few questions at a time, fills in the config, and walks you through going live. You can also follow the [manual steps](#quick-start).
+
+```text
+You're setting up this portfolio template as my personal site. It's a Next.js app driven by a single config file. Get it from a fresh fork to a live, search-friendly site with as little effort from me as possible.
+
+Before you start, read README.md, src/site.config.ts (the types document every field), src/lib/socials.tsx (the supported platforms) and .env.example.
+
+How to work with me:
+- Ask a few questions at a time and keep moving. Use your question tool if you have one.
+- When I share a source (GitHub profile, LinkedIn text, a resume PDF, an old site), draft answers from it and ask me to confirm them instead of asking field by field.
+- Never invent facts, numbers, dates, links or employers. If something's missing, ask, or leave the field blank so the site hides it.
+- For copy (headline, summary, descriptions), show me two or three options and let me pick.
+- Keep the dev server running and tell me which page to look at after each step.
+- Don't commit, push or deploy anything until I ask.
+
+Step 1: Setup
+- Check that Bun 1.3+ and Node 24 are installed, run `bun install`, and start `bun run dev` in the background (http://localhost:3000).
+- Check that `git remote -v` points at my fork.
+
+Step 2: Where my details live
+Ask me to choose:
+- Cloudflare R2 (recommended). My details stay out of git. Copy src/site.config.ts to src/site.config.local.ts (git-ignored) and edit only that file. Leave the demo values in src/site.config.ts alone. Once R2 keys are in .env.local, preview with `SITE_CONFIG_SOURCE=local bun run dev`.
+- Git. Edit src/site.config.ts directly. My details will be public in the repo.
+
+Step 3: Gather sources
+Ask for whatever I have: GitHub username, LinkedIn (pasted text is fine), a resume, an old portfolio, X or other handles. If I give a GitHub username, look up my public repos (stars, language, description, homepage) to suggest projects.
+
+Step 4: Pick sections
+Show me the sections and ask which to keep: socials, featured work and the projects page, experience, hackathons, writing/blog, research, newsletter, GitHub activity graph, contact.
+- A section disappears everywhere (home page, header, sitemap, 404 page) when its list is empty, e.g. `hackathons: []`.
+- Work only shows projects with `featured: true`.
+- To hide the blog or newsletter link, remove it from `nav`. Reorder or rename `nav` entries if I want.
+- The GitHub graph shows when `socials.github` is set and GITHUB_TOKEN is in the env.
+
+Step 5: Identity and home page
+- identity: name, alternateName (short name), title, tagline, bio (one or two sentences), affiliation (school or company, with URL), location label and IANA time zone (e.g. "Europe/Berlin").
+- Photo: identity.photo.light and .dark. A GitHub avatar (https://github.com/<user>.png) works. So does an image I give you (see Step 9).
+- home: greeting, headline, summary, the contact line, and each section's title if I want different wording.
+- contact: email, url (my final domain, which canonical URLs, the sitemap and RSS use), calUrl (blank hides "Book a call"), resumeUrl (blank hides the resume link).
+- repo: my fork as "owner/name" to show a star button in the header, or blank.
+- assets.footerQuote: a short sign-off line.
+
+Step 6: Socials
+Fill in only the handles I give you and leave the rest as "". A plain handle is enough; full URLs work too (useful for Mastodon). If I use LinkedIn, also fill socialPreviews.linkedin (headline, location, connections) for the hover card.
+
+Step 7: Content, for each section I kept
+- Projects: title, one-line description, link, github ("owner/repo"), techstacks, status (acquired, live, building, research, active or inactive), and category as "Kind · Focus". The kind sorts it into a tab: SaaS/Product, ML/Research, or anything else under Open Source & Tools. Ask which 2 to 4 to feature. For the bigger ones, offer the detail-page extras: role, period ("2024 – 2025"), up to four impact tiles ({ value, label }) with real numbers only, timeline milestones, and screenshots (preview, previewDark).
+- Write-ups: offer to write one per project as src/app/projects/writeups/<slug>.mdx, telling the story: problem, what I built and my part, impact, what I learned. `bun run draft:projects` can draft a "How it works" part from the repo (needs OPENROUTER_API_KEY).
+- Experience: role, company, type (Full-Time, Internship...), location, year as "Mon YYYY - Mon YYYY" or "Mon YYYY - Present", responsibilities (bold the key phrase with { text, bold: true } segments), techstacks, optional logo.
+- Hackathons: title (the project), event, year, placement ("1st Place", "2nd Place", or "Winner, <track>"), location in `college`, body, techstacks, link.
+- Research: title, year, authors, venue, link, description.
+- Blog: posts are MDX files in src/app/blogs/posts/ with frontmatter title, excerpt, date (YYYY-MM-DD), type (technical or personal) and optional cover. Posts published elsewhere go in writing.external. Offer to set up a first post if I want one.
+
+Step 8: Pages and SEO
+- pages: a title, description (for search results) and intro line for each page I kept, plus the 404 text and the newsletter promises.
+- seo: defaultTitle ("Name — Title"), titleTemplate ("%s | Name"), defaultDescription (about 150 characters, saying who I am and what I do), 5 to 10 keywords, twitterHandle, locale, themeColor.
+- Leave assets.ogImage, blogOgImage and favicon on /brand/og and /brand/icon.svg. These are generated from my name, title and theme color. Replace them only if I have my own images.
+
+Step 9: Images
+- With R2: put images in public/, upload them with `bun run migrate:assets`, and use their CDN URLs (assetsUrl + path) in the config. Don't commit them. Upload before opening a URL, because some CDNs cache a 404.
+- With git: put images in public/ and use paths like "/me.jpg".
+- Image hosts are read from the config automatically, so next.config.mjs needs no edits.
+
+Step 10: Check everything
+- Run `bun run typecheck`, `bun run lint` and `bun run build`, and fix any errors.
+- Walk through the home page and every page I kept, in light and dark mode and at a phone width. Look for empty sections, broken images, placeholder text left from the demo (Alex Rivera, Acme, example.com, octocat), and dead links.
+- Open /brand/og, /sitemap.xml, /robots.txt and /feed.xml and check they show my details.
+
+Step 11: Go live
+Walk me through only the services I want, one at a time, and check each one works before moving on:
+- R2: create a bucket and API token, connect a custom domain (e.g. cdn.mydomain.com) to it, add the R2 variables to .env.local, then run `bun run migrate:config`, `migrate:assets`, `migrate:blogs` and `migrate:projects` as needed.
+- Supabase (view counts, visitor count, newsletter): create a project, then run SQL for the `views` table, the `increment_view_count(post_slug text)` function and the `newsletter_subscribers` table described in the README. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
+- GitHub: a token with read-only public access, as GITHUB_TOKEN, for stars and the activity graph.
+- Analytics: NEXT_PUBLIC_GA_ID if I use Google Analytics.
+- Deploy: import the fork on Vercel (or another host that runs Next.js), add the same environment variables, connect my domain, and make sure contact.url matches it.
+- After launch: suggest submitting /sitemap.xml in Google Search Console.
+
+Finish with a short summary: what's set up, what's left, and which commands to run when I update my content.
+```
+
 ## Quick start
 
 You need [Bun](https://bun.sh) 1.3 or later and Node.js 24.
@@ -63,7 +145,9 @@ The home page is one long scroll, and each section links to its full page:
 | GitHub | Contribution graph |
 | Contact | Book a call, copy email, resume |
 
-Full pages: `/projects` (with a page for each project), `/experience`, `/hackathons`, `/blogs` (with a page for each post), `/newsletter`, and `/research` (hidden until it has entries).
+Full pages: `/projects` (with a page for each project), `/experience`, `/hackathons`, `/blogs` (with a page for each post), `/newsletter`, and `/research`.
+
+Keep only the sections you want: a section with an empty list in the config (for example `hackathons: []`) leaves the home page, the header, the sitemap and the 404 page, and its page returns 404. Work shows only when at least one project has `featured: true`. To hide the blog or newsletter link, remove it from `nav`.
 
 Other details:
 
@@ -99,7 +183,7 @@ Everything search engines and social apps see comes from your config:
 | `socialPreviews` | Hover-card details for platforms without a public API (LinkedIn) |
 | `seo` | Default title and description, title template, theme color |
 | `nav` | Header links |
-| `experiences`, `projects`, `hackathons`, `research` | The content lists |
+| `experiences`, `projects`, `hackathons`, `research` | The content lists (an empty list hides that section) |
 | `writing.external` | Posts published elsewhere (like X articles) that show in the blog list |
 
 Components only hold generic interface words like "Featured" or "Keep reading". Anything about you belongs in the config.
@@ -236,10 +320,6 @@ scripts/                  # R2 upload scripts and the write-up drafter
 ## Contributing
 
 Bug reports, fixes and new features are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. The most important rule is that code holds no personal data, only demo values.
-
-## Credits
-
-Started from [ShivaBhattacharjee/Portfolio-latest](https://github.com/ShivaBhattacharjee/Portfolio-latest).
 
 ## License
 
