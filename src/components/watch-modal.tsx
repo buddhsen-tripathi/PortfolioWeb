@@ -23,12 +23,18 @@ export default function SeikoWatchModal({ children }) {
   const [time, setTime] = useState<Date | null>(null);
   const [tz, setTz] = useState("");
 
+  // Read the clock as the modal opens, then tick while it stays open.
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      setTime(new Date());
+    }
+    setOpen(next);
+  };
+
   useEffect(() => {
     if (!open) return;
-    setTz(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    const tick = () => setTime(new Date());
-    tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(id);
   }, [open]);
 
@@ -49,7 +55,7 @@ export default function SeikoWatchModal({ children }) {
     : "";
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="left-0! top-0! flex h-screen max-w-none! translate-x-0! translate-y-0! flex-col items-center justify-center gap-6 rounded-none border-none bg-background p-6 shadow-none data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:w-screen">
         <DialogTitle className="sr-only">Watch view</DialogTitle>

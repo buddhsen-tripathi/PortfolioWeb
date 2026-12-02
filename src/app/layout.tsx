@@ -75,6 +75,7 @@ export async function generateMetadata() {
 export default async function RootLayout({ children }) {
   const config = await getSiteConfig();
   const repoStars = await fetchGitHubStars(config.repo);
+  const assetsOrigin = /^https?:\/\//.test(config.assetsUrl) ? new URL(config.assetsUrl).origin : null;
   const jsonLd = [
     { "@context": "https://schema.org", ...getPersonSchema(config) },
     getWebsiteSchema(config),
@@ -85,7 +86,7 @@ export default async function RootLayout({ children }) {
       <head>
         <meta name="theme-color" content={config.seo.themeColor} />
         <meta name="color-scheme" content="dark light" />
-        <link rel="preconnect" href="https://cdn.buddhsentripathi.com" crossOrigin="anonymous" />
+        {assetsOrigin && <link rel="preconnect" href={assetsOrigin} crossOrigin="anonymous" />}
         <link
           rel="alternate"
           type="application/rss+xml"

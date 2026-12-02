@@ -32,6 +32,8 @@ export function ViewsProvider({ children }) {
       if (!cached) return;
       const data = JSON.parse(cached);
       if (Date.now() - data.timestamp < CACHE_DURATION) {
+        // Cached counts can only be read in the browser, after hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setViewsMap(data.views);
       } else {
         localStorage.removeItem(CACHE_KEY);

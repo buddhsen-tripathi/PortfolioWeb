@@ -207,8 +207,8 @@ export const siteConfig: SiteConfig = {
       timeZone: "America/Los_Angeles",
     },
     photo: {
-      light: "/favicon.ico",
-      dark: "/favicon.ico",
+      light: "/brand/icon.svg",
+      dark: "/brand/icon.svg",
     },
   },
 
@@ -285,17 +285,17 @@ export const siteConfig: SiteConfig = {
     email: "hello@example.com",
     url: "https://example.com",
     calUrl: "https://cal.com",
-    resumeUrl: "/Resume.pdf",
+    resumeUrl: "",
   },
 
-  repo: "buddhsen-tripathi/PortfolioWeb",
+  repo: "",
 
   // ── Assets ────────────────────────────────────────────────────────────────
   assetsUrl: "/assets",
   assets: {
-    ogImage: "/favicon.ico",
-    blogOgImage: "/favicon.ico",
-    favicon: "/favicon.ico",
+    ogImage: "/brand/og",
+    blogOgImage: "/brand/og",
+    favicon: "/brand/icon.svg",
     footerQuote: "See you on the other side of the internet.",
     footerArt: null,
   },

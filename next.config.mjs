@@ -1,3 +1,66 @@
+import { readFile } from 'node:fs/promises';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+
+/*
+ * next/image only optimizes images from hosts listed here. Rather than
+ * hard-coding a CDN, read the site config (R2 first, then the git-ignored
+ * local override) and allow the host of `assetsUrl` plus any host an image URL
+ * in the config points at. A fork works as soon as its config does. Extra
+ * hosts can be added with IMAGE_HOSTS=cdn.example.com,images.example.org.
+ */
+async function loadSiteConfig() {
+    const env = process.env;
+    if (env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME && (env.R2_ENDPOINT || env.R2_ACCOUNT_ID)) {
+        try {
+            const s3 = new S3Client({
+                region: 'auto',
+                endpoint: env.R2_ENDPOINT || `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+                credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
+                forcePathStyle: true,
+            });
+            const res = await s3.send(
+                new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: env.R2_CONFIG_KEY || 'config/site.config.json' })
+            );
+            return JSON.parse(await res.Body.transformToString());
+        } catch {}
+    }
+    try {
+        return JSON.parse(await readFile(new URL('./src/site.config.local.json', import.meta.url), 'utf8'));
+    } catch {
+        return null;
+    }
+}
+
+const IMAGE_URL = /^https:\/\/[^\s]+\.(?:png|jpe?g|webp|gif|avif|svg|ico)(?:[?#].*)?$/i;
+
+function imageHosts(config) {
+    const hosts = new Set(
+        (process.env.IMAGE_HOSTS || '')
+            .split(',')
+            .map((h) => h.trim())
+            .filter(Boolean)
+    );
+    const add = (url) => {
+        try {
+            hosts.add(new URL(url).hostname);
+        } catch {}
+    };
+    if (config?.assetsUrl && /^https:\/\//.test(config.assetsUrl)) add(config.assetsUrl);
+    const walk = (value) => {
+        if (typeof value === 'string') {
+            if (IMAGE_URL.test(value)) add(value);
+        } else if (Array.isArray(value)) {
+            value.forEach(walk);
+        } else if (value && typeof value === 'object') {
+            Object.values(value).forEach(walk);
+        }
+    };
+    walk(config);
+    return [...hosts];
+}
+
+const hosts = imageHosts(await loadSiteConfig());
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     allowedDevOrigins: ['192.168.*.*'],
@@ -7,13 +70,7 @@ const nextConfig = {
     },
     images: {
         minimumCacheTTL: 2592000,
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: 'cdn.buddhsentripathi.com',
-                pathname: '/assets/**',
-            },
-        ],
+        remotePatterns: hosts.map((hostname) => ({ protocol: 'https', hostname })),
     },
     async headers() {
         return [
@@ -25,15 +82,6 @@ const nextConfig = {
                         value: 'public, max-age=31536000, immutable',
                     },
                 ],
-            },
-        ];
-    },
-    async redirects() {
-        return [
-            {
-                source: '/Resume.pdf',
-                destination: 'https://cdn.buddhsentripathi.com/assets/Resume.pdf',
-                permanent: true,
             },
         ];
     },

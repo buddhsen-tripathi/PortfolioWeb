@@ -49,3 +49,9 @@ yarn-error.log*
 
 # Project write-ups (drafted with `bun run draft:projects`, synced to R2 with `bun run migrate:projects`)
 /src/app/projects/writeups/
+
+# Your blog posts live on R2 (bun run migrate:blogs); drafts here stay local
+/src/app/blogs/posts/
+
+# Your favicon belongs in your config (assets.favicon), not in the template
+/public/favicon.ico

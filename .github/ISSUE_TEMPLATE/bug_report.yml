@@ -1,0 +1,32 @@
+name: Bug report
+description: Something doesn't work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set `projects[0].status` to "live"
+        2. Open /projects
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config
+      description: The part of your site config involved, with personal details replaced by demo values.
+      render: ts
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, and where it runs (bun run dev, Vercel, another host).

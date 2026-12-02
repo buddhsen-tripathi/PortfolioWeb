@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FaArrowRight, FaCalendar, FaBook } from "react-icons/fa6";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { GiArchiveResearch } from "react-icons/gi";
 const TruncatedTitle = ({ title, maxLength = 60 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -84,14 +84,6 @@ const ExpandableAbstract = ({ description }) => {
 };
 
 const ResearchList = ({ research }) => {
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-
-
   return (
     <div suppressHydrationWarning>
       <TooltipProvider>
