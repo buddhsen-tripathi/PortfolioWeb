@@ -1,13 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.buddhsentripathi.com/assets/readme/home-dark.webp?v=2">
-  <img alt="Home page of buddhsentripathi.com: hero, socials grid, and work section, with the section index on the left" src="https://cdn.buddhsentripathi.com/assets/readme/home-light.webp?v=2">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/home-dark.jpg">
+  <img alt="Home page with the demo config: hero, socials grid, and work section, with the section index on the left" src=".github/screenshots/home-light.jpg">
 </picture>
 
-# buddhsentripathi.com
+# Portfolio
 
-My portfolio and blog, live at [buddhsentripathi.com](https://www.buddhsentripathi.com). It's a Next.js 16 app with TypeScript and Tailwind v4. Blog posts are MDX stored on Cloudflare R2, view counts and newsletter sign-ups live in Supabase, and everything personal comes from one config file, so you can fork it and make it yours.
+A portfolio and blog you make yours by editing one config file. It's a Next.js 16 app with TypeScript and Tailwind v4.
 
-Older versions are kept on branches: [`ver/10-26`](https://github.com/buddhsen-tripathi/PortfolioWeb/tree/ver/10-26) (the pixel-font design before this one) and [`ver/04-26`](https://github.com/buddhsen-tripathi/PortfolioWeb/tree/ver/04-26).
+The repo holds only code and demo defaults. Your content (the site config, blog posts, project write-ups and images) lives in your own Cloudflare R2 bucket, so you can keep the code open source without publishing anything about yourself in git. Fork it, fill in the config, deploy, and every page, title, social card, sitemap entry and search-engine profile is built from your details.
 
 ## What's on the site
 
@@ -28,12 +28,12 @@ Full pages: `/projects` (with a page for each project), `/experience`, `/hackath
 
 Other details:
 
-- Light and dark themes, including a footer illustration of New York in a day and a night version.
+- Light and dark themes, with an optional footer illustration in a day and a night version (`assets.footerArt`).
 - A visitor count in the footer, stored in Supabase alongside the post view counts.
 - A section index in the left gutter on wide screens, and an "On this page" index on blog posts.
 - A night-sky backdrop beside the page, with the odd shooting star. It respects reduced motion.
-- A star button in the header showing this repo's star count.
-- RSS at `/feed.xml`, a sitemap at `/sitemap.xml`, JSON-LD for search engines, and Open Graph cards on every page.
+- A star button in the header for the repo set in `repo` (hidden when it's blank).
+- RSS at `/feed.xml`, a sitemap at `/sitemap.xml`, `robots.txt`, a web manifest, JSON-LD for search engines, and Open Graph cards on every page.
 
 ## Tech stack
 
@@ -45,29 +45,38 @@ Other details:
 | Styling | [Tailwind CSS](https://tailwindcss.com/) v4, Radix primitives, [Geist](https://vercel.com/font) Sans and Mono |
 | Animation | [Motion](https://motion.dev/) |
 | Content | MDX via `next-mdx-remote`, code blocks with `prism-react-renderer` |
-| Storage | [Cloudflare R2](https://developers.cloudflare.com/r2/) behind `cdn.buddhsentripathi.com` (posts and all images) |
+| Storage | [Cloudflare R2](https://developers.cloudflare.com/r2/) behind your own CDN domain (config, posts, write-ups, images) |
 | Database | [Supabase](https://supabase.com/) (post views, site visitors, newsletter) |
 | Hosting | [Vercel](https://vercel.com/) |
 
 ## Run it locally
 
 ```bash
-git clone https://github.com/buddhsen-tripathi/PortfolioWeb.git
-cd PortfolioWeb
+git clone https://github.com/<you>/<your-fork>.git
+cd <your-fork>
 bun install
 cp .env.example .env.local   # fill in what you need, see below
 bun run dev
 ```
 
-Then open [localhost:3000](http://localhost:3000). The site runs without any keys; the parts that need one (blog posts from R2, view counts, the GitHub graph) just stay empty.
+Then open [localhost:3000](http://localhost:3000). The site runs without any keys, using the demo config; the parts that need one (blog posts from R2, view counts, the GitHub graph) just stay empty.
 
 ## Make it yours
 
-[`src/site.config.ts`](src/site.config.ts) ships with clean demo defaults so a freshly cloned repo runs immediately without any personal data in git. Pages, metadata, JSON-LD, the RSS feed, the sitemap, `robots.txt`, and the web manifest all read from the resolved site config.
+1. **Write your config.** Copy [`src/site.config.ts`](src/site.config.ts) to `src/site.config.local.ts` (git-ignored) and replace the demo values with yours. The local file wins over the demo in `bun run dev`.
+2. **Publish it to R2.** Add your R2 keys to `.env.local` and run `bun run migrate:config`. It uploads `config/site.config.json`, which the deployed site reads. Restore it on another machine with `bun run migrate:config -- --pull`.
+3. **Add your content.** Blog posts go up with `bun run migrate:blogs`, project write-ups with `bun run migrate:projects`, and images with `bun run migrate:assets` (see below).
+4. **Deploy.** Import the fork on Vercel and add the same environment variables. Nothing else needs editing.
 
-You can customize it in two ways:
-1. **Static / Fork**: Edit [`src/site.config.ts`](src/site.config.ts) directly.
-2. **Cloudflare R2 + git-ignored local override**: Keep your personal config in `src/site.config.local.ts` (git-ignored). Run `bun run migrate:config` to push a full `config/site.config.json` to R2 (and mirror it to `src/site.config.local.json` for local runtime). Restore on a new machine with `bun run migrate:config -- --pull`.
+You can also edit `src/site.config.ts` directly and skip R2, but then your details are in git.
+
+Everything search engines and social apps see comes from the config:
+
+- Page titles and descriptions use `seo` and each page's entry in `pages`.
+- The canonical URL, sitemap, `robots.txt`, RSS feed and JSON-LD use `contact.url`.
+- Your `Person` schema links every social profile you fill in.
+- Without your own `assets.ogImage` and `assets.favicon`, the site draws a social card (`/brand/og`) and a monogram icon (`/brand/icon.svg`) from your name, title and theme color.
+- Images load from the hosts your config points at, so `next.config.mjs` needs no edits.
 
 | Key | What it controls |
 |---|---|
@@ -92,8 +101,8 @@ Components only hold generic interface words like "Featured" or "Keep reading". 
 
 ```ts
 socials: {
-  github: "buddhsen-tripathi",
-  huggingface: "Buddhsen",
+  github: "your-github",
+  huggingface: "your-hf",
   youtube: "",          // hidden
   // ...
 }
@@ -136,7 +145,7 @@ Write-ups are MDX files named after the slug: R2 `projects/<slug>.mdx`, or local
 
 ## Images and posts on R2
 
-Nothing heavy is committed. Images and blog posts live in an R2 bucket under `assets/` and are served from the CDN, so config entries use full URLs like `https://cdn.buddhsentripathi.com/assets/projects/nimu-dark.png`.
+Nothing heavy is committed. Images live in your R2 bucket under `assets/` and are served from your CDN, so config entries use full URLs like `https://cdn.example.com/assets/projects/acme-dark.png`. Set `assetsUrl` to the `assets/` address so the site can preconnect to it.
 
 To add images, drop them in `public/` and run `bun run migrate:assets`. It uploads anything new and skips what's already there. Blog diagrams render into the git-ignored `public/blog-images/` folder and upload the same way.
 
@@ -163,7 +172,8 @@ All optional for local development. Copy `.env.example` to `.env.local`.
 
 | Variable | Used for |
 |---|---|
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT` | Blog posts and the upload scripts |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_ENDPOINT` | Your config, blog posts and write-ups, and the upload scripts |
+| `IMAGE_HOSTS` | Extra image hosts beyond the ones in your config, comma-separated (rarely needed) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | View counts, the footer visitor count, and newsletter sign-ups |
 | `GITHUB_TOKEN` | Contribution graph, star counts, and drafting write-ups |
 | `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL` | `bun run draft:projects` only |
@@ -175,7 +185,7 @@ Supabase needs a `views` table (`slug text primary key`, `count int`) with an `i
 
 ```
 src/
-├── site.config.ts        # all personal content and settings
+├── site.config.ts        # config types and demo defaults (your real config lives on R2)
 ├── app/
 │   ├── page.tsx          # home page
 │   ├── layout.tsx        # frame, header, footer, fonts

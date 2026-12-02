@@ -336,6 +336,8 @@ async function getLocalBlogPosts() {
 
     return posts;
   } catch (error) {
+    // No local posts folder is normal: posts usually live on R2.
+    if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return [];
     console.warn("Error reading local posts:", error);
     return [];
   }

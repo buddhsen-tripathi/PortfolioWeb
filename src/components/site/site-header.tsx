@@ -162,7 +162,7 @@ export default function SiteHeader({
         </button>
 
         <div className="flex items-center gap-1.5">
-          <RepoButton repo={repo} stars={repoStars} />
+          {repo && <RepoButton repo={repo} stars={repoStars} />}
           <ThemeToggle />
         </div>
       </div>
