@@ -49,7 +49,7 @@ export type ProjectMilestone = {
 export type ProjectImpact = {
   /** The big part: "2.4k", "Acquired", "97.7%". */
   value: string;
-  /** What it measures: "monthly users", "by UserSearch", "CIFAR-10 accuracy". */
+  /** What it measures: "monthly users", "teams onboarded", "test accuracy". */
   label: string;
 };
 

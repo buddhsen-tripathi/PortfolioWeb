@@ -11,7 +11,7 @@
 //
 // Usage:
 //   bun run draft:projects                  # draft every project that has no write-up yet
-//   bun run draft:projects -- --only tinygpt,bucket0  # some projects, by slug
+//   bun run draft:projects -- --only acme-cloud,acme-cli  # some projects, by slug
 //   bun run draft:projects -- --force       # overwrite existing local write-ups
 //   bun run draft:projects -- --dry         # list the files each draft would read, no model call
 //
