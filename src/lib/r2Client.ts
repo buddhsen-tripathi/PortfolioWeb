@@ -157,6 +157,12 @@ async function loadLocalSiteConfig(): Promise<SiteConfig | null> {
 export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   const local = await loadLocalSiteConfig();
 
+  // Preview config edits before publishing them: `SITE_CONFIG_SOURCE=local bun run dev`
+  // reads the local override first, while posts and write-ups still come from R2.
+  if (local && process.env.SITE_CONFIG_SOURCE === "local" && !isProductionRuntime()) {
+    return local;
+  }
+
   if (isR2Configured()) {
     try {
       const command = new GetObjectCommand({
@@ -373,3 +379,44 @@ export async function getAllBlogPostsFromS3() {
     return dateB.getTime() - dateA.getTime();
   });
 }
+
+/* ── Project write-ups ─────────────────────────────────────────────────────
+ * One MDX file per project, keyed by its slug: R2 `projects/<slug>.mdx`, then
+ * the git-ignored `src/app/projects/writeups/<slug>.mdx`. A file with
+ * `draft: true` in its frontmatter (how `bun run draft:projects` writes them)
+ * only renders in development, so an unreviewed draft never goes live.
+ */
+const PROJECT_PREFIX = "projects/";
+
+export type ProjectWriteup = { content: string; draft: boolean };
+
+async function readProjectWriteupSource(slug: string): Promise<string | null> {
+  if (isR2Configured()) {
+    try {
+      const response = await s3Client.send(
+        new GetObjectCommand({ Bucket: BUCKET_NAME, Key: `${PROJECT_PREFIX}${slug}.mdx` })
+      );
+      if (response.Body) return await response.Body.transformToString();
+    } catch {
+      // Not uploaded yet; fall through to the local copy.
+    }
+  }
+  try {
+    return await readFile(
+      path.join(process.cwd(), "src", "app", "projects", "writeups", `${slug}.mdx`),
+      "utf8"
+    );
+  } catch {
+    return null;
+  }
+}
+
+export const getProjectWriteup = cache(async (slug: string): Promise<ProjectWriteup | null> => {
+  const source = await readProjectWriteupSource(slug);
+  if (!source) return null;
+  const { content, data } = matter(source);
+  const draft = data.draft === true;
+  if (draft && process.env.NODE_ENV === "production") return null;
+  if (!content.trim()) return null;
+  return { content, draft };
+});

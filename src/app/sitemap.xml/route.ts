@@ -1,6 +1,7 @@
 import { getAllBlogPosts } from "../blogs/utils";
 import { toIsoDate } from "@/lib/dates";
 import { getSiteConfig } from "@/lib/r2Client";
+import { projectPath } from "@/lib/projects";
 
 export async function GET() {
   const [posts, config] = await Promise.all([getAllBlogPosts(), getSiteConfig()]);
@@ -60,9 +61,16 @@ export async function GET() {
     changefreq: "weekly",
   }));
 
+  const projectPages = config.projects.map((project) => ({
+    url: `${baseUrl}${projectPath(project)}`,
+    lastModified: undefined as string | undefined,
+    priority: "0.7",
+    changefreq: "monthly",
+  }));
+
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
   <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    ${[...pages, ...blogPosts]
+    ${[...pages, ...projectPages, ...blogPosts]
       .map(
         (page) => `
       <url>

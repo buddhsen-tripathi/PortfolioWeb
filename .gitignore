@@ -46,3 +46,6 @@ yarn-error.log*
 /src/site.config.local.ts
 /src/site.config.local.json
 
+
+# Project write-ups (drafted with `bun run draft:projects`, synced to R2 with `bun run migrate:projects`)
+/src/app/projects/writeups/

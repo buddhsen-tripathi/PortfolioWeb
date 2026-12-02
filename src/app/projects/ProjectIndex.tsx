@@ -57,12 +57,7 @@ export default function ProjectIndex({
   projects: Project[];
   stars: Record<string, number | null>;
 }) {
-  const [tab, setTab] = useState<"all" | "featured" | GroupId>("all");
-
-  const featured = useMemo(
-    () => projects.filter((p) => "featured" in p && p.featured),
-    [projects]
-  );
+  const [tab, setTab] = useState<"all" | GroupId>("all");
 
   const byGroup = useMemo(() => {
     const map: Record<GroupId, Project[]> = {
@@ -76,22 +71,8 @@ export default function ProjectIndex({
     return map;
   }, [projects]);
 
-  const nonFeaturedByGroup = useMemo(() => {
-    const map: Record<GroupId, Project[]> = {
-      saas: [],
-      ml: [],
-      "open-source": [],
-    };
-    for (const p of projects) {
-      if ("featured" in p && p.featured) continue;
-      map[classifyProject(p)].push(p);
-    }
-    return map;
-  }, [projects]);
-
   const tabs = [
     { id: "all" as const, label: "All", count: projects.length },
-    { id: "featured" as const, label: "Featured", count: featured.length },
     ...GROUPS.map((g) => ({
       id: g.id,
       label: g.tabLabel,
@@ -126,30 +107,21 @@ export default function ProjectIndex({
         </div>
       </div>
 
-      {tab === "all" && (
-        <>
-          {featured.length > 0 && (
-            <Section id="featured" title="Featured" meta={`${featured.length}`} className="pt-6">
-              <ProjectGrid items={featured} stars={stars} />
+      {tab === "all" &&
+        GROUPS.filter((g) => byGroup[g.id].length).map((g, i) => {
+          const items = byGroup[g.id];
+          return (
+            <Section
+              key={g.id}
+              id={g.id}
+              title={g.sectionTitle}
+              meta={`${items.length}`}
+              className={i === 0 ? "pt-6" : undefined}
+            >
+              <ProjectGrid items={items} stars={stars} />
             </Section>
-          )}
-          {GROUPS.map((g) => {
-            const items = nonFeaturedByGroup[g.id];
-            if (!items.length) return null;
-            return (
-              <Section key={g.id} id={g.id} title={g.sectionTitle} meta={`${items.length}`}>
-                <ProjectGrid items={items} stars={stars} />
-              </Section>
-            );
-          })}
-        </>
-      )}
-
-      {tab === "featured" && (
-        <Section id="featured" title="Featured" meta={`${featured.length}`} className="pt-6">
-          <ProjectGrid items={featured} stars={stars} />
-        </Section>
-      )}
+          );
+        })}
 
       {activeGroup && (
         <Section

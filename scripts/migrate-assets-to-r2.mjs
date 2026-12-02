@@ -35,6 +35,7 @@ const CONTENT_TYPES = {
   ".gif": "image/gif",
   ".svg": "image/svg+xml",
   ".pdf": "application/pdf",
+  ".mp3": "audio/mpeg",
   ".json": "application/json",
   ".ico": "image/x-icon",
   ".txt": "text/plain",

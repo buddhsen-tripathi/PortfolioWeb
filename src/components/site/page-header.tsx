@@ -8,10 +8,12 @@ interface PageHeaderProps {
   /** Small mono line under the description, e.g. counts or dates. */
   meta?: ReactNode;
   back?: { href: string; label: string };
+  /** Links shown beside the title, e.g. "Visit site" and "Source". */
+  actions?: ReactNode;
 }
 
 /* Opening block of every inner page, matching the home hero's spacing. */
-export default function PageHeader({ title, description, meta, back }: PageHeaderProps) {
+export default function PageHeader({ title, description, meta, back, actions }: PageHeaderProps) {
   return (
     <header className="px-6 pb-2 pt-12 sm:pt-14">
       {back && (
@@ -23,9 +25,12 @@ export default function PageHeader({ title, description, meta, back }: PageHeade
           {back.label}
         </Link>
       )}
-      <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
-        {title}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
+          {title}
+        </h1>
+        {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
+      </div>
       {description && (
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
           {description}

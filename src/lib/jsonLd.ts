@@ -102,3 +102,45 @@ export function getBreadcrumbSchema(items: Array<{ name: string; url: string }>)
     })),
   };
 }
+
+type ProjectSchemaInput = {
+  title: string;
+  description: string;
+  path: string;
+  link: string;
+  image?: string;
+  repoUrl?: string;
+  languages?: string[];
+  license?: string | null;
+  dateCreated?: string;
+  dateModified?: string;
+  keywords?: string[];
+};
+
+/* Project detail pages: source code when there's a public repo, a creative work otherwise. */
+export function getProjectSchema(project: ProjectSchemaInput, config: SiteConfig = siteConfig) {
+  const url = `${config.contact.url}${project.path}`;
+  const base = {
+    "@context": "https://schema.org",
+    name: project.title,
+    description: project.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    author: personRef(config),
+    creator: personRef(config),
+    sameAs: [project.link, project.repoUrl].filter(Boolean),
+    ...(project.image ? { image: project.image } : {}),
+    ...(project.dateCreated ? { dateCreated: project.dateCreated.slice(0, 10) } : {}),
+    ...(project.dateModified ? { dateModified: project.dateModified.slice(0, 10) } : {}),
+    ...(project.keywords?.length ? { keywords: project.keywords.join(", ") } : {}),
+    isPartOf: { "@id": `${config.contact.url}/#website` },
+  };
+  if (!project.repoUrl) return { "@type": "CreativeWork", ...base };
+  return {
+    "@type": "SoftwareSourceCode",
+    ...base,
+    codeRepository: project.repoUrl,
+    ...(project.languages?.length ? { programmingLanguage: project.languages } : {}),
+    ...(project.license ? { license: `https://spdx.org/licenses/${project.license}.html` } : {}),
+  };
+}

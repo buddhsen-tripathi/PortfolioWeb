@@ -32,8 +32,31 @@ export type ExperienceEntry = {
   techstacks: string[];
 };
 
+/**
+ * A point on a project's timeline (started, launched, first customer,
+ * open-sourced, acquired). `date` is "YYYY", "YYYY-MM" or "YYYY-MM-DD".
+ * The timeline is only what you write here; nothing is pulled from GitHub.
+ */
+export type ProjectMilestone = {
+  date: string;
+  title: string;
+  description?: string;
+  /** Where to read more: the launch post, an article, a release. */
+  link?: string;
+};
+
+/** A headline number or fact shown as a tile at the top of the project page. */
+export type ProjectImpact = {
+  /** The big part: "2.4k", "Acquired", "97.7%". */
+  value: string;
+  /** What it measures: "monthly users", "by UserSearch", "CIFAR-10 accuracy". */
+  label: string;
+};
+
 export type ProjectEntry = {
   title: string;
+  /** URL segment for /projects/<slug>. Defaults to the title, lowercased and hyphenated. */
+  slug?: string;
   featured?: boolean;
   category: string;
   description: string;
@@ -43,6 +66,12 @@ export type ProjectEntry = {
   github?: string;
   preview?: string;
   previewDark?: string;
+  /** Your part in it, shown under the title: "Solo founder", "Co-founder, engineering". */
+  role?: string;
+  /** Shown under the title, e.g. "2024 – 2025". Defaults to the span of the timeline. */
+  period?: string;
+  impact?: ProjectImpact[];
+  timeline?: ProjectMilestone[];
 };
 
 export type HackathonEntry = {
@@ -124,13 +153,11 @@ export interface SiteConfig {
   writing: {
     external: ExternalArticleEntry[];
   };
-  integrations: {
-    visitorCounter: string;
-  };
   contact: {
     email: string;
     url: string;
     calUrl: string;
+    /** Leave blank to hide the Resume link. */
     resumeUrl: string;
   };
   repo: string;
@@ -253,11 +280,6 @@ export const siteConfig: SiteConfig = {
     external: [],
   },
 
-  // ── Integrations ──────────────────────────────────────────────────────────
-  integrations: {
-    visitorCounter: "demo-portfolio-counter",
-  },
-
   // ── Contact & URL ─────────────────────────────────────────────────────────
   contact: {
     email: "hello@example.com",
@@ -304,6 +326,7 @@ export const siteConfig: SiteConfig = {
     gitlab: "",
     stackoverflow: "",
     huggingface: "",
+    devpost: "",
     kaggle: "",
     npm: "",
     producthunt: "",
@@ -375,6 +398,17 @@ export const siteConfig: SiteConfig = {
       techstacks: ["Next.js", "TypeScript", "PostgreSQL", "Docker"],
       status: "live",
       link: "https://example.com",
+      role: "Solo founder",
+      impact: [
+        { value: "1,200", label: "teams onboarded" },
+        { value: "40ms", label: "p95 cold start" },
+        { value: "$18k", label: "ARR in year one" },
+      ],
+      timeline: [
+        { date: "2024-09", title: "Started building" },
+        { date: "2025-02", title: "Public launch", description: "Opened sign-ups after a three-month beta." },
+        { date: "2025-11", title: "Open-sourced the core" },
+      ],
     },
     {
       title: "NanoTransformer",
