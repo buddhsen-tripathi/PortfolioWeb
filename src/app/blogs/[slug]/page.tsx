@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { notFound, permanentRedirect } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import remarkFrontmatter from "remark-frontmatter";
@@ -25,7 +26,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const [{ data }, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
+  const [post, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
+  if (!post) return {};
+  const { data } = post;
 
   const rawCover = (data as { cover?: unknown }).cover;
   const cover = typeof rawCover === "string" && rawCover.trim() ? rawCover.trim() : undefined;
@@ -52,7 +55,14 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogPost({ params }) {
   const { slug } = await params;
-  const [{ content, data }, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
+  const [post, config] = await Promise.all([getBlogPostFromS3(slug), getSiteConfig()]);
+
+  // Posts published elsewhere live at their own URL. next.config.mjs sends these
+  // as 301s; this catches any added to the config since the last build.
+  const external = config.writing.external.find((article) => article.slug === slug);
+  if (external) permanentRedirect(external.url);
+  if (!post) notFound();
+  const { content, data } = post;
 
   const rawCover = (data as { cover?: unknown }).cover;
   const cover = typeof rawCover === "string" && rawCover.trim() ? rawCover.trim() : undefined;

@@ -220,7 +220,25 @@ async function resolvePostCover(slug: string, frontmatterCover?: unknown): Promi
   }
 }
 
-export async function getBlogPostFromS3(slug) {
+export type BlogPostFile = {
+  content: string;
+  data: {
+    title: string;
+    excerpt: string;
+    date: string;
+    slug: string;
+    cover?: string;
+    type?: string;
+    updated?: string;
+    [key: string]: unknown;
+  };
+};
+
+/** A post, or null when no post has this slug (the page then returns 404). */
+export async function getBlogPostFromS3(slug: string): Promise<BlogPostFile | null> {
+  // Slugs are file names: letters, digits and dashes only.
+  if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]*$/i.test(slug)) return null;
+
   if (isR2Configured()) {
     try {
       const command = new GetObjectCommand({
@@ -239,11 +257,13 @@ export async function getBlogPostFromS3(slug) {
         const cover = await resolvePostCover(slug, data.cover);
         return {
           content: mdxContent,
-          data: { ...data, date: formattedDate, slug, ...(cover ? { cover } : {}) },
+          data: { ...data, title: data.title ?? "", excerpt: data.excerpt ?? "", date: formattedDate, slug, ...(cover ? { cover } : {}) },
         };
       }
-    } catch {
-      console.warn("Post not found in R2, checking local files...");
+    } catch (error) {
+      if ((error as { name?: string })?.name !== "NoSuchKey") {
+        console.warn("Error reading post from R2, checking local files:", error);
+      }
     }
   }
 
@@ -260,14 +280,13 @@ export async function getBlogPostFromS3(slug) {
 
     return {
       content: mdxContent,
-      data: { ...data, date: formattedDate, slug, ...(cover ? { cover } : {}) },
+      data: { ...data, title: data.title ?? "", excerpt: data.excerpt ?? "", date: formattedDate, slug, ...(cover ? { cover } : {}) },
     };
   } catch (error) {
-    console.error("Error fetching blog post:", error);
-    return {
-      content: "",
-      data: { title: "Post Not Found", date: "", excerpt: "", slug },
-    };
+    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
+      console.error("Error fetching blog post:", error);
+    }
+    return null;
   }
 }
 
@@ -352,11 +371,11 @@ export async function getAllBlogPostsFromS3() {
       const slugs = await getBlogSlugsFromS3();
       r2Posts = await Promise.all(
         slugs.map(async ({ slug }) => {
-          const { data } = await getBlogPostFromS3(slug);
-          return data;
+          const post = await getBlogPostFromS3(slug);
+          return post?.data;
         })
       );
-      r2Posts = r2Posts.filter((post) => post.title !== "Post Not Found");
+      r2Posts = r2Posts.filter(Boolean);
     } catch (error) {
       console.error("Error fetching R2 posts:", error);
     }

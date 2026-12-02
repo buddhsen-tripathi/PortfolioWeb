@@ -59,7 +59,18 @@ function imageHosts(config) {
     return [...hosts];
 }
 
-const hosts = imageHosts(await loadSiteConfig());
+/*
+ * Posts published elsewhere (`writing.external`) have a slug but no page here,
+ * so /blogs/<slug> sends a permanent 301 to the article itself.
+ */
+function externalPostRedirects(config) {
+    return (config?.writing?.external ?? [])
+        .filter((a) => /^[a-z0-9][a-z0-9-]*$/i.test(a?.slug ?? '') && /^https?:\/\//.test(a?.url ?? ''))
+        .map((a) => ({ source: `/blogs/${a.slug}`, destination: a.url, statusCode: 301 }));
+}
+
+const siteConfig = await loadSiteConfig();
+const hosts = imageHosts(siteConfig);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -71,6 +82,9 @@ const nextConfig = {
     images: {
         minimumCacheTTL: 2592000,
         remotePatterns: hosts.map((hostname) => ({ protocol: 'https', hostname })),
+    },
+    async redirects() {
+        return externalPostRedirects(siteConfig);
     },
     async headers() {
         return [
