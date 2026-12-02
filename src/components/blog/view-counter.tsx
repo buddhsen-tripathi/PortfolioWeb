@@ -9,13 +9,11 @@ const RETRY_DELAY_MS = 1500;
 
 export default function ViewCounter({ slug, readOnly = false, showIcon = false }) {
   const { getViews, incrementViews, prefetchViews } = useViews();
-  const [attempt, setAttempt] = useState(0);
+  // Retries are tracked per slug, so a new slug starts again from zero.
+  const [retry, setRetry] = useState({ slug, attempt: 0 });
+  const attempt = retry.slug === slug ? retry.attempt : 0;
 
   const count = slug ? getViews(slug) : null;
-
-  useEffect(() => {
-    setAttempt(0);
-  }, [slug]);
 
   useEffect(() => {
     if (!slug) return;
@@ -25,7 +23,7 @@ export default function ViewCounter({ slug, readOnly = false, showIcon = false }
 
   useEffect(() => {
     if (!slug || count !== null || attempt >= MAX_LOAD_ATTEMPTS - 1) return;
-    const timer = setTimeout(() => setAttempt((n) => n + 1), RETRY_DELAY_MS);
+    const timer = setTimeout(() => setRetry({ slug, attempt: attempt + 1 }), RETRY_DELAY_MS);
     return () => clearTimeout(timer);
   }, [slug, count, attempt]);
 

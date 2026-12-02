@@ -1,6 +1,8 @@
 {
   "name": "portfolio",
   "version": "1.0.0",
+  "description": "A portfolio and blog you make yours by editing one config file.",
+  "license": "MIT",
   "private": true,
   "engines": {
     "node": "24.x"
@@ -16,6 +18,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "migrate:assets": "node scripts/migrate-assets-to-r2.mjs",
     "migrate:blogs": "node scripts/migrate-blogs-to-r2.mjs",
     "migrate:config": "bun scripts/migrate-config-to-r2.mjs",

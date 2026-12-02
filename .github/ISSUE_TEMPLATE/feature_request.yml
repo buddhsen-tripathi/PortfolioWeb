@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a section, setting or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: What you're trying to show or change on your site, and why the current options don't cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How it could work, including any new config keys.
