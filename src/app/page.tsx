@@ -14,7 +14,7 @@ import { fetchGitHubContributions } from "@/lib/github";
 import { getProfilePageSchema } from "@/lib/jsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
-import { PLATFORMS, socialHandle } from "@/lib/socials";
+import { PLATFORMS, getSocials, socialHandle } from "@/lib/socials";
 
 export const revalidate = 3600;
 
@@ -87,15 +87,17 @@ export default async function Home() {
       />
       <SectionIndex
         items={[
-          { id: "intro", label: "Intro" },
-          { id: "socials", label: sections.socials.title },
-          { id: "work", label: sections.work.title },
-          { id: "experience", label: sections.experience.title },
-          { id: "hackathons", label: sections.hackathons.title },
-          { id: "writing", label: sections.writing.title },
-          ...(contributions.length > 0 ? [{ id: "activity", label: sections.github.short }] : []),
-          { id: "contact", label: sections.contact.short },
-        ]}
+          { id: "intro", label: "Intro", show: true },
+          { id: "socials", label: sections.socials.title, show: getSocials("size-4", config.socials).length > 0 },
+          { id: "work", label: sections.work.title, show: config.projects.some((p) => p.featured) },
+          { id: "experience", label: sections.experience.title, show: config.experiences.length > 0 },
+          { id: "hackathons", label: sections.hackathons.title, show: config.hackathons.length > 0 },
+          { id: "writing", label: sections.writing.title, show: posts.length > 0 },
+          { id: "activity", label: sections.github.short, show: contributions.length > 0 },
+          { id: "contact", label: sections.contact.short, show: true },
+        ]
+          .filter((item) => item.show)
+          .map(({ id, label }) => ({ id, label }))}
       />
     </>
   );

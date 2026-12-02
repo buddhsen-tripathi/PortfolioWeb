@@ -27,6 +27,7 @@ const isWin = (placement: string) => rank(placement) === 1 || placement.startsWi
 export default async function Hackathons() {
   const config = await getSiteConfig();
   const hackathons = config.hackathons;
+  if (!hackathons.length) return null;
   /* First places lead, then by placement; config order (newest first) breaks ties. */
   const ordered = [...hackathons].sort((a, b) => rank(a.placement) - rank(b.placement));
   const wins = hackathons.filter((h) => isWin(h.placement)).length;

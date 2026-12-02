@@ -14,6 +14,7 @@ import { geistSans } from "@/lib/fonts";
 import { fetchGitHubStars } from "@/lib/github";
 import { getPersonSchema, getWebsiteSchema } from "@/lib/jsonLd";
 import { getSiteConfig } from "@/lib/r2Client";
+import { visibleNav } from "@/lib/sections";
 
 export async function generateMetadata() {
   const config = await getSiteConfig();
@@ -124,7 +125,7 @@ export default async function RootLayout({ children }) {
               <TooltipProvider delayDuration={150}>
                 <Backdrop />
                 <div className="relative mx-auto flex min-h-dvh w-full max-w-[var(--frame-width)] flex-col border-x border-border bg-surface">
-                  <SiteHeader repoStars={repoStars} links={config.nav} repo={config.repo} />
+                  <SiteHeader repoStars={repoStars} links={visibleNav(config)} repo={config.repo} />
                   <main className="flex-1">{children}</main>
                   <Footer
                     name={config.identity.name}

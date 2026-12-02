@@ -15,6 +15,9 @@ const iconBox =
 const hatch =
   "hatch pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100";
 
+/* Booking and resume cells hide when their links are blank; email always shows. */
+const COLUMNS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" };
+
 export default function Contact({
   contact = siteConfig.contact,
   title = siteConfig.home.sections.contact.title,
@@ -44,15 +47,17 @@ export default function Contact({
       <p className="px-6 pb-4 pt-5 text-[15px] leading-relaxed text-muted-foreground">
         {copy}
       </p>
-      <div className={`grid border-t border-dashed border-border ${resumeUrl ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-        <a href={calUrl} target="_blank" rel="noopener noreferrer" className={cell}>
-          <span className={hatch} />
-          <span className={iconBox}>
-            <CalendarDays className="size-4" />
-          </span>
-          <span className="relative text-sm font-medium">Book a call</span>
-          <ArrowUpRight className="relative ml-auto size-3.5 text-muted-foreground/50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
-        </a>
+      <div className={`grid border-t border-dashed border-border ${COLUMNS[[calUrl, true, resumeUrl].filter(Boolean).length]}`}>
+        {calUrl && (
+          <a href={calUrl} target="_blank" rel="noopener noreferrer" className={cell}>
+            <span className={hatch} />
+            <span className={iconBox}>
+              <CalendarDays className="size-4" />
+            </span>
+            <span className="relative text-sm font-medium">Book a call</span>
+            <ArrowUpRight className="relative ml-auto size-3.5 text-muted-foreground/50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
+          </a>
+        )}
 
         <button type="button" onClick={copyEmail} className={cell}>
           <span className={hatch} />

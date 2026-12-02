@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
 import PageHeader from "@/components/site/page-header";
 import { fetchGitHubStars } from "@/lib/github";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
+import { hasSection } from "@/lib/sections";
 import ProjectIndex from "./ProjectIndex";
 
 export async function generateMetadata() {
@@ -18,6 +20,7 @@ export const revalidate = 3600;
 
 export default async function ProjectsPage() {
   const config = await getSiteConfig();
+  if (!hasSection(config, "/projects")) notFound();
   const projects = config.projects;
 
   const starEntries = await Promise.all(

@@ -156,6 +156,7 @@ export interface SiteConfig {
   contact: {
     email: string;
     url: string;
+    /** Booking link (Cal.com, Calendly). Leave blank to hide the "Book a call" button. */
     calUrl: string;
     /** Leave blank to hide the Resume link. */
     resumeUrl: string;

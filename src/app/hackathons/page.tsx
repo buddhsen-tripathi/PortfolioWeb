@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { SiDevpost, SiYoutube } from "react-icons/si";
 import GithubIcon from "@/components/icons/github";
@@ -6,6 +7,7 @@ import PageHeader from "@/components/site/page-header";
 import Section from "@/components/site/section";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
+import { hasSection } from "@/lib/sections";
 import type { HackathonEntry, RichTextSegment } from "@/site.config";
 import { TechBadge } from "@/lib/tech-icons";
 import { cn } from "@/lib/utils";
@@ -147,6 +149,7 @@ function Entry({ h }: { h: Hackathon }) {
 
 export default async function HackathonsPage() {
   const config = await getSiteConfig();
+  if (!hasSection(config, "/hackathons")) notFound();
   const hackathons = config.hackathons;
   const wins = hackathons.filter((h) => isWin(h.placement)).length;
 

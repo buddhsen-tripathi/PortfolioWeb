@@ -2,6 +2,7 @@ import { getAllBlogPosts } from "../blogs/utils";
 import { toIsoDate } from "@/lib/dates";
 import { getSiteConfig } from "@/lib/r2Client";
 import { projectPath } from "@/lib/projects";
+import { hasSection } from "@/lib/sections";
 
 export async function GET() {
   const [posts, config] = await Promise.all([getAllBlogPosts(), getSiteConfig()]);
@@ -29,12 +30,12 @@ export async function GET() {
     { path: "/projects", priority: "0.8", changefreq: "weekly" },
     { path: "/experience", priority: "0.7", changefreq: "monthly" },
     { path: "/hackathons", priority: "0.7", changefreq: "monthly" },
-    // /research is gated on having entries — only list it when populated
-    ...(config.research.length > 0
-      ? [{ path: "/research", priority: "0.7", changefreq: "monthly" }]
-      : []),
+    { path: "/research", priority: "0.7", changefreq: "monthly" },
     { path: "/newsletter", priority: "0.5", changefreq: "monthly" },
-  ].map(
+  ]
+    // Sections with an empty list in the config have no page.
+    .filter(({ path }) => hasSection(config, path))
+    .map(
     ({
       path,
       priority,

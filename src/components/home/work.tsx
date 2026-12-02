@@ -8,6 +8,7 @@ export default async function Work() {
   const projects = config.projects;
   /* Hand-picked in the config with `featured`; everything else stays on /projects. */
   const featured = projects.filter((p) => "featured" in p && p.featured);
+  if (!featured.length) return null;
 
   const stars = await Promise.all(
     featured.map((p) => ("github" in p && p.github ? fetchGitHubStars(p.github) : null))

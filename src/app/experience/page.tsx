@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import PageHeader from "@/components/site/page-header";
 import Section from "@/components/site/section";
@@ -9,6 +10,7 @@ import {
 } from "@/lib/experience";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
+import { hasSection } from "@/lib/sections";
 import { TechBadge } from "@/lib/tech-icons";
 
 export async function generateMetadata() {
@@ -44,6 +46,7 @@ function Line({ line }: { line: Segment[] | string }) {
 
 export default async function ExperiencePage() {
   const config = await getSiteConfig();
+  if (!hasSection(config, "/experience")) notFound();
   const experiences = config.experiences;
   const companies = groupByCompany(experiences);
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Section from "@/components/site/section";
 import { getSiteConfig } from "@/lib/r2Client";
+import { hasSection } from "@/lib/sections";
 
 /* "404" drawn on a 7-row grid, like a week column of the GitHub activity graph. */
 const GLYPHS: Record<string, string[]> = {
@@ -65,7 +66,7 @@ export default async function NotFound() {
 
       <Section id="go" title="Go somewhere else">
         <ul className="grid sm:grid-cols-2">
-          {links.map((link) => (
+          {links.filter((link) => hasSection(config, link.href)).map((link) => (
             <li key={link.href} className="border-b border-dashed border-border sm:odd:border-r">
               <Link
                 href={link.href}
