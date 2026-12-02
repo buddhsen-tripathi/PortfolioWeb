@@ -1,38 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import type { ProjectEntry } from "@/site.config";
 import GithubIcon from "@/components/icons/github";
 import { TechBadge } from "@/lib/tech-icons";
 import { cn } from "@/lib/utils";
+import { projectPath } from "@/lib/projects";
+import { statusFor } from "@/components/projects/status-badge";
 
 export type Project = ProjectEntry;
-
-const status: Record<string, { label: string; className: string }> = {
-  acquired: {
-    label: "Acquired",
-    className:
-      "text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10",
-  },
-  live: { label: "Live", className: "text-brand border-brand/30 bg-brand/10" },
-  building: {
-    label: "Building",
-    className: "text-sky-600 dark:text-sky-400 border-sky-500/30 bg-sky-500/10",
-  },
-  research: {
-    label: "Research",
-    className:
-      "text-violet-600 dark:text-violet-400 border-violet-500/30 bg-violet-500/10",
-  },
-  active: {
-    label: "Active",
-    className: "text-sky-600 dark:text-sky-400 border-sky-500/30 bg-sky-500/10",
-  },
-  inactive: {
-    label: "Inactive",
-    className:
-      "text-muted-foreground border-border bg-muted/40",
-  },
-};
 
 /* `wide` spans both columns, image beside the text, so an odd last card leaves no gap. */
 export function ProjectCard({
@@ -44,7 +20,7 @@ export function ProjectCard({
   stars: number | null;
   wide?: boolean;
 }) {
-  const s = status[project.status] ?? status.active;
+  const s = statusFor(project.status);
   const [kind, focus] = project.category.split(" · ");
   const githubRepo = "github" in project && project.github ? project.github : null;
   const githubUrl = githubRepo ? `https://github.com/${githubRepo}` : null;
@@ -61,11 +37,10 @@ export function ProjectCard({
           : "sm:odd:border-r",
       )}
     >
-      <a
-        href={project.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={project.title}
+      {/* The card opens the project's page; the icon links beside the title go straight out. */}
+      <Link
+        href={projectPath(project)}
+        aria-label={`${project.title} details`}
         className="focus-visible:bg-muted/30 absolute inset-0 z-0 outline-none"
       />
       <span className="hatch pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -141,7 +116,16 @@ export function ProjectCard({
               </span>
             )
           )}
-          <ArrowUpRight className="size-3.5 text-muted-foreground/50 group-hover:text-brand ml-auto transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open ${project.title} in a new tab`}
+            title={project.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+            className="text-muted-foreground/60 hover:border-border hover:text-brand pointer-events-auto relative z-10 -mr-1 ml-auto rounded border border-transparent p-1 transition-colors"
+          >
+            <ArrowUpRight className="size-3.5" />
+          </a>
         </div>
         <p className="text-muted-foreground font-mono text-[11px]">
           {kind}

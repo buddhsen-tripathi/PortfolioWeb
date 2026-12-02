@@ -44,7 +44,7 @@ export default function Contact({
       <p className="px-6 pb-4 pt-5 text-[15px] leading-relaxed text-muted-foreground">
         {copy}
       </p>
-      <div className="grid border-t border-dashed border-border sm:grid-cols-3">
+      <div className={`grid border-t border-dashed border-border ${resumeUrl ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <a href={calUrl} target="_blank" rel="noopener noreferrer" className={cell}>
           <span className={hatch} />
           <span className={iconBox}>
@@ -69,14 +69,16 @@ export default function Contact({
           )}
         </button>
 
-        <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className={cell}>
-          <span className={hatch} />
-          <span className={iconBox}>
-            <FileText className="size-4" />
-          </span>
-          <span className="relative text-sm font-medium">Resume</span>
-          <ArrowUpRight className="relative ml-auto size-3.5 text-muted-foreground/50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
-        </a>
+        {resumeUrl && (
+          <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className={cell}>
+            <span className={hatch} />
+            <span className={iconBox}>
+              <FileText className="size-4" />
+            </span>
+            <span className="relative text-sm font-medium">Resume</span>
+            <ArrowUpRight className="relative ml-auto size-3.5 text-muted-foreground/50 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
+          </a>
+        )}
       </div>
     </Section>
   );

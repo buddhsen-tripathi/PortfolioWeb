@@ -265,8 +265,8 @@
   --beam: conic-gradient(
     from var(--beam-angle),
     transparent 0deg 220deg,
-    hsl(var(--brand) / 0.15) 260deg,
-    hsl(var(--brand)) 330deg,
+    hsl(var(--foreground) / 0.08) 260deg,
+    hsl(var(--foreground) / 0.45) 330deg,
     hsl(var(--foreground) / 0.9) 352deg,
     transparent 360deg
   );
@@ -313,7 +313,7 @@
 
 .group:hover .beam-border::after,
 .group:focus-visible .beam-border::after {
-  opacity: 0.55;
+  opacity: 0.2;
 }
 
 @media (prefers-reduced-motion: reduce) {
