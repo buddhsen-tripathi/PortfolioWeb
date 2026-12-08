@@ -126,97 +126,115 @@ export default function SiteHeader({
       : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
-    <header
-      ref={headerRef}
-      className="border-border bg-surface/80 sticky top-0 z-40 border-b border-dashed backdrop-blur-md"
-    >
-      <div className="flex h-12 items-center justify-between px-6">
-        <nav aria-label="Main" className="-ml-2.5 hidden items-center sm:flex">
-          {links.map((link) => (
-            <Link
-              key={link.path}
-              href={link.path}
-              aria-current={isActive(link.path) ? "page" : undefined}
-              className={cn(
-                "hover:text-foreground focus-visible:ring-ring rounded-md px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-1",
-                isActive(link.path) ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
+    <>
+      <header
+        ref={headerRef}
+        // Solid, not frosted: bright images scrolling underneath washed out the links.
+        className="border-border bg-surface sticky top-0 z-40 border-b border-dashed"
+      >
+        <div className="flex h-12 items-center justify-between px-6">
+          <nav aria-label="Main" className="-ml-2.5 hidden items-center sm:flex">
+            {links.map((link) => (
+              <Link
+                key={link.path}
+                href={link.path}
+                aria-current={isActive(link.path) ? "page" : undefined}
+                className={cn(
+                  "hover:text-foreground focus-visible:ring-ring rounded-md px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-1",
+                  isActive(link.path) ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
 
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => {
-            vibrateLight();
-            setOpen((v) => !v);
-          }}
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -ml-2 flex size-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 sm:hidden"
-        >
-          <MenuIcon open={open} />
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          {repo && <RepoButton repo={repo} stars={repoStars} />}
-          <ThemeToggle />
-        </div>
-      </div>
-
-      {/* Mobile menu: expands the header itself, pushing the page down. */}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.nav
-            id="mobile-nav"
-            aria-label="Main"
-            key="mobile-nav"
-            initial={{ height: 0 }}
-            animate={{ height: "auto" }}
-            exit={{ height: 0 }}
-            transition={{ duration: 0.32, ease }}
-            className="overflow-hidden sm:hidden"
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => {
+              vibrateLight();
+              setOpen((v) => !v);
+            }}
+            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -ml-2 flex size-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 sm:hidden"
           >
-            <motion.ul
-              className="border-border flex flex-col border-t border-dashed px-6 py-3"
-              initial="hidden"
-              animate="shown"
-              exit="hidden"
-              variants={{
-                shown: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } },
-                hidden: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
-              }}
+            <MenuIcon open={open} />
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            {repo && <RepoButton repo={repo} stars={repoStars} />}
+            <ThemeToggle />
+          </div>
+        </div>
+
+        {/* Mobile menu: expands the header itself, pushing the page down. */}
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.nav
+              id="mobile-nav"
+              aria-label="Main"
+              key="mobile-nav"
+              initial={{ height: 0 }}
+              animate={{ height: "auto" }}
+              exit={{ height: 0 }}
+              transition={{ duration: 0.32, ease }}
+              className="overflow-hidden sm:hidden"
             >
-              {links.map((link) => (
-                <motion.li
-                  key={link.path}
-                  variants={{
-                    hidden: { opacity: 0, y: -6, filter: "blur(2px)" },
-                    shown: { opacity: 1, y: 0, filter: "blur(0px)" },
-                  }}
-                  transition={{ duration: 0.22, ease }}
-                >
-                  <Link
-                    href={link.path}
-                    aria-current={isActive(link.path) ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex items-center justify-between py-2.5 text-[15px] transition-colors",
-                      isActive(link.path) ? "text-foreground" : "text-muted-foreground",
-                    )}
+              <motion.ul
+                className="border-border flex flex-col border-t border-dashed px-6 py-3"
+                initial="hidden"
+                animate="shown"
+                exit="hidden"
+                variants={{
+                  shown: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } },
+                  hidden: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
+                }}
+              >
+                {links.map((link) => (
+                  <motion.li
+                    key={link.path}
+                    variants={{
+                      hidden: { opacity: 0, y: -6, filter: "blur(2px)" },
+                      shown: { opacity: 1, y: 0, filter: "blur(0px)" },
+                    }}
+                    transition={{ duration: 0.22, ease }}
                   >
-                    {link.name}
-                    {isActive(link.path) && <span className="bg-brand size-1.5 rounded-full" />}
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </motion.nav>
+                    <Link
+                      href={link.path}
+                      aria-current={isActive(link.path) ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        "flex items-center justify-between py-2.5 text-[15px] transition-colors",
+                        isActive(link.path) ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {link.name}
+                      {isActive(link.path) && <span className="bg-brand size-1.5 rounded-full" />}
+                    </Link>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Dims the page under the open menu; a tap on it closes the menu (see the pointerdown handler). */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            aria-hidden
+            key="mobile-nav-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease }}
+            className="bg-background/60 fixed inset-0 z-30 backdrop-blur-[2px] sm:hidden"
+          />
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
