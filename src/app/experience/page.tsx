@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import PageHeader from "@/components/site/page-header";
 import Section from "@/components/site/section";
+import { TreeItem } from "@/components/site/tree";
 import {
   formatTenure,
   groupByCompany,
@@ -110,19 +111,16 @@ export default async function ExperiencePage() {
                 )}
               </div>
 
-              <ol className="border-border relative mb-6 ml-11 mr-6 mt-6 border-l border-dashed">
+              <ol className="mb-6 ml-12 mr-6 mt-1">
                 {roles.map((role, i) => {
-                  const ongoing = current && i === 0;
                   const mode = role.location?.split(",")[1]?.trim();
                   return (
-                    <li
+                    <TreeItem
                       key={role.role}
-                      className="relative pb-8 pl-6 last:pb-0"
+                      last={i === roles.length - 1}
+                      elbow="h-[39px]"
+                      className="pt-7"
                     >
-                      <span
-                        aria-hidden
-                        className={`size-2 absolute -left-[4.5px] top-1.5 rounded-full border ${ongoing ? "border-brand bg-brand" : "border-muted-foreground/50 bg-surface"}`}
-                      />
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <h3 className="text-[15px] font-medium">{role.role}</h3>
                         <span className="text-muted-foreground font-mono text-[11px]">
@@ -151,7 +149,7 @@ export default async function ExperiencePage() {
                           ))}
                         </div>
                       )}
-                    </li>
+                    </TreeItem>
                   );
                 })}
               </ol>

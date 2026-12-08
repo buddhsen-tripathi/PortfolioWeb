@@ -2,6 +2,7 @@ import Image from "next/image";
 import { formatTenure, groupByCompany, monthsBetween, parseYearRange } from "@/lib/experience";
 import { getSiteConfig } from "@/lib/r2Client";
 import Section from "@/components/site/section";
+import { TreeItem } from "@/components/site/tree";
 
 export default async function Experience() {
   const config = await getSiteConfig();
@@ -45,20 +46,16 @@ export default async function Experience() {
               )}
             </div>
 
-            <ol className="relative ml-5 mt-5 border-l border-dashed border-border">
+            <ol className="ml-5 mt-1">
               {roles.map((role, i) => (
-                <li key={role.role} className="relative pb-4 pl-6 last:pb-0">
-                  <span
-                    aria-hidden
-                    className={`absolute -left-[4.5px] top-1.5 size-2 rounded-full border ${current && i === 0 ? "border-brand bg-brand" : "border-muted-foreground/50 bg-surface"}`}
-                  />
+                <TreeItem key={role.role} last={i === roles.length - 1} elbow="h-[22px]" className="pt-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                     <h4 className="text-sm font-medium">{role.role}</h4>
                     <span className="font-mono text-[11px] text-muted-foreground">
                       {role.year} · {formatTenure(monthsBetween(role.year))}
                     </span>
                   </div>
-                </li>
+                </TreeItem>
               ))}
             </ol>
           </div>
