@@ -1,20 +1,16 @@
-import GitHubContributionGraph from "@/components/sections/contribution-graph";
 import Contact from "@/components/home/contact";
 import Experience from "@/components/home/experience";
 import Hackathons from "@/components/home/hackathons";
 import Hero from "@/components/home/hero";
-import Section from "@/components/site/section";
 import Socials from "@/components/home/socials";
 import Work from "@/components/home/work";
 import Writing from "@/components/home/writing";
 import SectionIndex from "@/components/site/section-index";
-import { getAllBlogPosts } from "@/app/blogs/utils";
-import { toIsoDate } from "@/lib/dates";
-import { fetchGitHubContributions } from "@/lib/github";
+import { getPostsByType } from "@/app/blogs/utils";
 import { getProfilePageSchema } from "@/lib/jsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
-import { PLATFORMS, getSocials, socialHandle } from "@/lib/socials";
+import { getSocials } from "@/lib/socials";
 
 export const revalidate = 3600;
 
@@ -23,23 +19,13 @@ export async function generateMetadata() {
   return buildMetadata({ path: "/", config });
 }
 
-const LATEST_POSTS = 3;
+const LATEST_POSTS = 4;
 
 export default async function Home() {
   const config = await getSiteConfig();
   const { sections } = config.home;
-  const externalArticles = config.writing.external;
-  const githubHandle = socialHandle("github", config.socials);
-  const [{ contributions, lifetimeTotal }, blogPosts] = await Promise.all([
-    githubHandle ? fetchGitHubContributions(githubHandle) : { contributions: [], lifetimeTotal: 0 },
-    getAllBlogPosts(),
-  ]);
-
-  const posts = [...blogPosts, ...externalArticles].sort((a, b) => {
-    const aIso = toIsoDate(a.date) ?? "";
-    const bIso = toIsoDate(b.date) ?? "";
-    return bIso.localeCompare(aIso);
-  });
+  // Personal posts stay on /blogs; the home page shows technical writing only.
+  const { technical: posts } = await getPostsByType(config.writing.external);
 
   return (
     <>
@@ -61,25 +47,6 @@ export default async function Home() {
         total={posts.length}
         title={sections.writing.title}
       />
-      {contributions.length > 0 && (
-        <Section
-          id="activity"
-          title={sections.github.title}
-          meta={
-            <a
-              href={PLATFORMS.github.url(githubHandle)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
-            >
-              @{githubHandle}
-            </a>
-          }
-          className="px-6 py-5"
-        >
-          <GitHubContributionGraph data={contributions} lifetimeTotal={lifetimeTotal} />
-        </Section>
-      )}
       <Contact
         contact={config.contact}
         title={sections.contact.title}
@@ -93,7 +60,6 @@ export default async function Home() {
           { id: "experience", label: sections.experience.title, show: config.experiences.length > 0 },
           { id: "hackathons", label: sections.hackathons.title, show: config.hackathons.length > 0 },
           { id: "writing", label: sections.writing.title, show: posts.length > 0 },
-          { id: "activity", label: sections.github.short, show: contributions.length > 0 },
           { id: "contact", label: sections.contact.short, show: true },
         ]
           .filter((item) => item.show)

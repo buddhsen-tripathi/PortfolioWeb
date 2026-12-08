@@ -39,11 +39,10 @@ Step 3: Gather sources
 Ask for whatever I have: GitHub username, LinkedIn (pasted text is fine), a resume, an old portfolio, X or other handles. If I give a GitHub username, look up my public repos (stars, language, description, homepage) to suggest projects.
 
 Step 4: Pick sections
-Show me the sections and ask which to keep: socials, featured work and the projects page, experience, hackathons, writing/blog, research, newsletter, GitHub activity graph, contact.
+Show me the sections and ask which to keep: socials, featured work and the projects page, experience, hackathons, writing/blog, research, newsletter, contact.
 - A section disappears everywhere (home page, header, sitemap, 404 page) when its list is empty, e.g. `hackathons: []`.
 - Work only shows projects with `featured: true`.
 - To hide the blog or newsletter link, remove it from `nav`. Reorder or rename `nav` entries if I want.
-- The GitHub graph shows when `socials.github` is set and GITHUB_TOKEN is in the env.
 
 Step 5: Identity and home page
 - identity: name, alternateName (short name), title, tagline, bio (one or two sentences), affiliation (school or company, with URL), location label and IANA time zone (e.g. "Europe/Berlin").
@@ -83,7 +82,7 @@ Step 11: Go live
 Walk me through only the services I want, one at a time, and check each one works before moving on:
 - R2: create a bucket and API token, connect a custom domain (e.g. cdn.mydomain.com) to it, add the R2 variables to .env.local, then run `bun run migrate:config`, `migrate:assets`, `migrate:blogs` and `migrate:projects` as needed.
 - Supabase (view counts, visitor count, newsletter): create a project, then run SQL for the `views` table, the `increment_view_count(post_slug text)` function and the `newsletter_subscribers` table described in the README. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
-- GitHub: a token with read-only public access, as GITHUB_TOKEN, for stars and the activity graph.
+- GitHub: a token with read-only public access, as GITHUB_TOKEN, for star counts.
 - Analytics: NEXT_PUBLIC_GA_ID if I use Google Analytics.
 - Deploy: import the fork on Vercel (or another host that runs Next.js), add the same environment variables, connect my domain, and make sure contact.url matches it.
 - After launch: suggest submitting /sitemap.xml in Google Search Console.
@@ -141,8 +140,7 @@ The home page is one long scroll, and each section links to its full page:
 | Work | Featured projects with screenshots, status badges, tech badges, and GitHub stars |
 | Experience | Roles grouped by company, with tenure |
 | Hackathons | Top placements, first places first |
-| Writing | Latest posts with excerpts |
-| GitHub | Contribution graph |
+| Writing | Latest posts with their cover images |
 | Contact | Book a call, copy email, resume |
 
 Full pages: `/projects` (with a page for each project), `/experience`, `/hackathons`, `/blogs` (with a page for each post), `/newsletter`, and `/research`.
@@ -286,7 +284,7 @@ All of them are optional for local development. Copy `.env.example` to `.env.loc
 | `R2_CONFIG_KEY` | Where the config lives in the bucket (default `config/site.config.json`) |
 | `IMAGE_HOSTS` | Extra image hosts beyond the ones in your config, comma-separated (rarely needed) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | View counts, the footer visitor count, and newsletter sign-ups |
-| `GITHUB_TOKEN` | Contribution graph, star counts, and drafting write-ups |
+| `GITHUB_TOKEN` | Star counts and drafting write-ups |
 | `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL` | `bun run draft:projects` only |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics |
 | `SITE_CONFIG_SOURCE` | Set to `local` in development to preview your local config over R2 |

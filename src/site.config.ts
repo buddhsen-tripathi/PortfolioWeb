@@ -132,7 +132,6 @@ export interface SiteConfig {
       experience: { title: string };
       hackathons: { title: string };
       writing: { title: string };
-      github: { title: string; short: string };
       contact: { title: string; short: string };
     };
   };
@@ -227,7 +226,6 @@ export const siteConfig: SiteConfig = {
       experience: { title: "Experience" },
       hackathons: { title: "Hackathons" },
       writing: { title: "Writing" },
-      github: { title: "GitHub activity", short: "GitHub" },
       contact: { title: "Get in touch", short: "Contact" },
     },
   },
