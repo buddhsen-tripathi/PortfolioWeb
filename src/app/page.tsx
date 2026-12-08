@@ -33,7 +33,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getProfilePageSchema(config)) }}
       />
-      <Hero identity={config.identity} home={config.home} />
+      <Hero identity={config.identity} home={config.home} art={config.assets.introArt} />
       <Work />
       <Experience />
       <Hackathons />

@@ -69,12 +69,24 @@ function Wave() {
 export default function Hero({
   identity = siteConfig.identity,
   home = siteConfig.home,
+  art = siteConfig.assets.introArt,
 }: {
   identity?: SiteConfig["identity"];
   home?: SiteConfig["home"];
+  /** Faint day/night illustration behind the intro. */
+  art?: SiteConfig["assets"]["introArt"];
 }) {
   return (
-    <section id="intro" className="scroll-mt-12 px-6 pt-12 pb-2 sm:pt-16">
+    <section id="intro" className="relative isolate scroll-mt-12 px-6 pt-12 pb-2 sm:pt-16">
+      {art && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 opacity-40 [mask-image:linear-gradient(to_bottom,black_30%,transparent_85%)] sm:h-80 dark:opacity-60"
+        >
+          <Image src={art.light} alt="" fill priority sizes="768px" className="object-cover object-[75%_0%] sm:object-top dark:hidden" />
+          <Image src={art.dark} alt="" fill priority sizes="768px" className="hidden object-cover object-[75%_0%] sm:object-top dark:block" />
+        </div>
+      )}
       {/* Photo comes first so it sits above the text on phones; row-reverse puts it on the right from sm up. */}
       <div className="flex flex-col gap-6 sm:flex-row-reverse sm:items-start sm:justify-between sm:gap-10">
         <motion.div

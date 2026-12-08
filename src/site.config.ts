@@ -168,6 +168,8 @@ export interface SiteConfig {
     favicon: string;
     footerQuote: string;
     footerArt: { light: string; dark: string; width: number; height: number } | null;
+    /** A faint illustration behind the intro, in a day and a night version. Null hides it. */
+    introArt: { light: string; dark: string } | null;
   };
   socials: Record<SocialPlatform, string>;
   socialPreviews: {
@@ -297,6 +299,7 @@ export const siteConfig: SiteConfig = {
     favicon: "/brand/icon.svg",
     footerQuote: "See you on the other side of the internet.",
     footerArt: null,
+    introArt: null,
   },
 
   // ── Socials ───────────────────────────────────────────────────────────────

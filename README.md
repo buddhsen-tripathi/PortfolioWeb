@@ -149,7 +149,7 @@ Keep only the sections you want: a section with an empty list in the config (for
 
 Other details:
 
-- Light and dark themes, with an optional footer illustration in a day and a night version (`assets.footerArt`).
+- Light and dark themes, with an optional footer illustration in a day and a night version (`assets.footerArt`), and the same for a faint one behind the intro (`assets.introArt`).
 - A visitor count in the footer, stored in Supabase next to the post view counts.
 - A section index in the left gutter on wide screens, and an "On this page" index on blog posts.
 - A night-sky backdrop beside the page, with the odd shooting star. It respects reduced motion.
