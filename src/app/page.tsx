@@ -34,11 +34,6 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getProfilePageSchema(config)) }}
       />
       <Hero identity={config.identity} home={config.home} />
-      <Socials
-        socialsMap={config.socials}
-        title={sections.socials.title}
-        fallbackAvatar={config.identity.photo.dark}
-      />
       <Work />
       <Experience />
       <Hackathons />
@@ -46,6 +41,11 @@ export default async function Home() {
         posts={posts.slice(0, LATEST_POSTS)}
         total={posts.length}
         title={sections.writing.title}
+      />
+      <Socials
+        socialsMap={config.socials}
+        title={sections.socials.title}
+        fallbackAvatar={config.identity.photo.dark}
       />
       <Contact
         contact={config.contact}
@@ -55,11 +55,11 @@ export default async function Home() {
       <SectionIndex
         items={[
           { id: "intro", label: "Intro", show: true },
-          { id: "socials", label: sections.socials.title, show: getSocials("size-4", config.socials).length > 0 },
           { id: "work", label: sections.work.title, show: config.projects.some((p) => p.featured) },
           { id: "experience", label: sections.experience.title, show: config.experiences.length > 0 },
           { id: "hackathons", label: sections.hackathons.title, show: config.hackathons.length > 0 },
           { id: "writing", label: sections.writing.title, show: posts.length > 0 },
+          { id: "socials", label: sections.socials.title, show: getSocials("size-4", config.socials).length > 0 },
           { id: "contact", label: sections.contact.short, show: true },
         ]
           .filter((item) => item.show)

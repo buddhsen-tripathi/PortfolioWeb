@@ -65,7 +65,7 @@ type Platform = {
  * Every platform the site knows how to show. Add a username for one in
  * site.config.ts to show it; leave it blank to hide it.
  */
-export const PLATFORMS = {
+const PLATFORMS = {
   // Social
   twitter: { label: "Twitter", icon: XTwitterIcon, url: (h) => `https://x.com/${h}` },
   github: { label: "GitHub", icon: GithubIcon, url: (h) => `https://github.com/${h}` },
