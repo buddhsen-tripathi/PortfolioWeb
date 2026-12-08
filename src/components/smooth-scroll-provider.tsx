@@ -3,38 +3,31 @@
 import { useEffect, useState } from "react";
 import { ReactLenis } from "lenis/react";
 
-function prefersReducedMotion() {
-  if (typeof window === "undefined") return true;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-export function SmoothScrollProvider({ children }) {
-  const [isSmoothScrollEnabled, setIsSmoothScrollEnabled] = useState(false);
+/*
+ * Smooth wheel scrolling, off for people who prefer reduced motion.
+ *
+ * Lenis is mounted next to the page, not around it: wrapping the page only once
+ * the preference is known would change the element tree after hydration, and
+ * React would rebuild the whole page. With `root`, Lenis drives the document's
+ * own scroll and `useLenis()` finds it anywhere, so it needs no children.
+ */
+export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    function applyPreference() {
-      setIsSmoothScrollEnabled(!prefersReducedMotion());
-    }
-
-    applyPreference();
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    mq.addEventListener("change", applyPreference);
-    return () => mq.removeEventListener("change", applyPreference);
+    const mq = window.matchMedia(REDUCED_MOTION);
+    const apply = () => setEnabled(!mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
   }, []);
 
-  if (!isSmoothScrollEnabled) return children;
-
   return (
-    <ReactLenis
-      root
-      options={{
-        autoRaf: true,
-        smoothWheel: true,
-        lerp: 0.1,
-        anchors: true,
-      }}
-    >
+    <>
+      {enabled && <ReactLenis root options={{ autoRaf: true, smoothWheel: true, lerp: 0.1, anchors: true }} />}
       {children}
-    </ReactLenis>
+    </>
   );
 }

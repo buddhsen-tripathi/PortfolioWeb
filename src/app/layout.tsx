@@ -1,6 +1,5 @@
 import "./globals.css";
 import Script from "next/script";
-import { GeistMono } from "geist/font/mono";
 import { Toaster } from "@/components/ui/toaster";
 import SiteHeader from "@/components/site/site-header";
 import Backdrop from "@/components/site/backdrop";
@@ -10,7 +9,7 @@ import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ScrollToTopButton } from "@/components/scroll-to-top";
 import { ViewsProvider } from "@/components/blog/views-context";
-import { geistSans } from "@/lib/fonts";
+import { geistMono, geistSans } from "@/lib/fonts";
 import { fetchGitHubStars } from "@/lib/github";
 import { getPersonSchema, getWebsiteSchema } from "@/lib/jsonLd";
 import { getSiteConfig } from "@/lib/r2Client";
@@ -83,7 +82,7 @@ export default async function RootLayout({ children }) {
   ];
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <meta name="theme-color" content={config.seo.themeColor} />
         <meta name="color-scheme" content="dark light" />

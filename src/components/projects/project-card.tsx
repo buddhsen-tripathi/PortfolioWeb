@@ -15,10 +15,13 @@ export function ProjectCard({
   project,
   stars,
   wide = false,
+  eager = false,
 }: {
   project: Project;
   stars: number | null;
   wide?: boolean;
+  /** Fetch the screenshot early; set it on the first card, which is often the largest thing on screen. */
+  eager?: boolean;
 }) {
   const s = statusFor(project.status);
   const [kind, focus] = project.category.split(" · ");
@@ -58,6 +61,7 @@ export function ProjectCard({
               alt={`${project.title} screenshot`}
               fill
               sizes="(max-width: 640px) 100vw, 360px"
+              fetchPriority={eager ? "high" : undefined}
               className={cn(
                 "object-cover object-top",
                 project.previewDark && "dark:hidden",
@@ -70,6 +74,7 @@ export function ProjectCard({
               alt={`${project.title} screenshot`}
               fill
               sizes="(max-width: 640px) 100vw, 360px"
+              fetchPriority={eager ? "high" : undefined}
               className="hidden object-cover object-top dark:block"
             />
           )}
@@ -94,7 +99,7 @@ export function ProjectCard({
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${project.title} GitHub repository`}
+              aria-label={stars !== null && stars > 0 ? `${stars} stars, ${project.title} on GitHub` : `Repo, ${project.title} on GitHub`}
               className="border-border bg-background/80 text-muted-foreground hover:border-foreground/40 hover:text-foreground pointer-events-auto relative z-10 inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[11px] transition-colors"
             >
               <GithubIcon className="size-3" />

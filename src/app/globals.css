@@ -44,6 +44,14 @@
   --color-card-foreground: hsl(var(--card-foreground));
 
   --animate-wave: wave 1s ease-in-out 1;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
 
   @keyframes wave {
     0%,
@@ -317,6 +325,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+
   .beam-border {
     animation: none;
     --beam: linear-gradient(hsl(var(--brand)), hsl(var(--brand)));

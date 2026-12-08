@@ -35,7 +35,6 @@ import {
 import GithubIcon from "@/components/icons/github";
 import LinkedinIcon from "@/components/icons/linkedin";
 import XTwitterIcon from "@/components/icons/x-twitter";
-import { siteConfig } from "@/site.config";
 
 /* Codeforces' mark is three bars in its own colors, which react-icons can't render. */
 function CodeforcesMark({ className }: { className?: string }) {
@@ -156,7 +155,7 @@ const handleFromUrl = (value: string) => {
 /** The handle configured for a platform, or "" when it's hidden. */
 export function socialHandle(
   platform: SocialPlatform,
-  socialsMap: Record<SocialPlatform, string> = siteConfig.socials
+  socialsMap: Record<SocialPlatform, string>
 ): string {
   return (socialsMap[platform] ?? "").trim();
 }
@@ -164,7 +163,7 @@ export function socialHandle(
 /** Platforms with a handle filled in, in config order. Blank ones are left out. */
 export function getSocials(
   iconClassName = "size-4",
-  socialsMap: Record<SocialPlatform, string> = siteConfig.socials
+  socialsMap: Record<SocialPlatform, string>
 ): SocialLink[] {
   return (Object.keys(socialsMap) as SocialPlatform[]).flatMap((platform) => {
     const value = socialHandle(platform, socialsMap);

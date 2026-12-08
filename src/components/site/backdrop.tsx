@@ -10,7 +10,9 @@ import { useEffect, useRef } from "react";
  *
  * Plain 2D canvas, no React state: everything lives in one effect and one
  * rAF loop. Paused while the tab is hidden; reduced motion gets still stars
- * and no shooting stars.
+ * and no shooting stars. Only stars in the gutters are kept (the frame covers
+ * the rest), it draws at ~30fps (plenty for a twinkle), and it doesn't run at
+ * all when the gutters are too narrow to see.
  */
 
 /* Seeded so the star field is the same on every visit and after resizes. */
@@ -27,6 +29,8 @@ type Star = { x: number; y: number; r: number; a: number; speed: number; phase: 
 type Meteor = { x: number; y: number; vx: number; vy: number; born: number };
 
 const METEOR_LIFE = 1.1; // seconds
+const FRAME_MS = 1000 / 30;
+const MIN_GUTTER = 24; // px; narrower gutters show nothing worth animating
 const TAIL = 0.35; // tail length, in seconds of travel
 
 export default function Backdrop() {
@@ -49,6 +53,7 @@ export default function Backdrop() {
     let meteor: Meteor | null = null;
     let nextMeteor = 2;
     let frame = 0;
+    let lastDraw = 0;
     let running = false;
 
     const readStyles = () => {
@@ -75,7 +80,9 @@ export default function Backdrop() {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Same seeded field as always, minus the stars hidden behind the frame.
       const rand = seeded(7);
+      const { left, right } = gutters();
       stars = Array.from({ length: Math.round((w * h) / 3200) }, () => ({
         x: rand(),
         y: rand(),
@@ -83,19 +90,22 @@ export default function Backdrop() {
         a: 0.2 + rand() * 0.6,
         speed: 0.4 + rand() * 1.6,
         phase: rand() * Math.PI * 2,
-      }));
+      })).filter((star) => star.x * w < left || star.x * w > right);
     };
 
     const draw = (t: number, withMeteors: boolean) => {
       ctx.clearRect(0, 0, w, h);
 
+      // One fill color; each star's brightness goes through globalAlpha instead of a new color string.
+      ctx.fillStyle = `hsl(${color})`;
       for (const s of stars) {
         const twinkle = withMeteors ? 0.5 + 0.5 * Math.sin(t * s.speed + s.phase) : 0.75;
-        ctx.fillStyle = `hsl(${color} / ${s.a * twinkle})`;
+        ctx.globalAlpha = s.a * twinkle;
         ctx.beginPath();
         ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
 
       if (!withMeteors) return;
 
@@ -133,7 +143,10 @@ export default function Backdrop() {
     };
 
     const loop = (now: number) => {
-      draw(now / 1000, true);
+      if (now - lastDraw >= FRAME_MS) {
+        lastDraw = now;
+        draw(now / 1000, true);
+      }
       frame = requestAnimationFrame(loop);
     };
 
@@ -149,6 +162,10 @@ export default function Backdrop() {
         return;
       }
       resize();
+      if (gutters().left < MIN_GUTTER) {
+        ctx.clearRect(0, 0, w, h);
+        return;
+      }
       if (still.matches || document.hidden) {
         draw(0, false);
         return;
@@ -169,16 +186,24 @@ export default function Backdrop() {
     });
     themeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
 
+    // Dragging a window fires resize many times a frame; rebuild at most once per frame.
+    let resizeFrame = 0;
+    const onResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(start);
+    };
+
     start();
-    window.addEventListener("resize", start);
+    window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     wide.addEventListener("change", start);
     still.addEventListener("change", start);
 
     return () => {
       stop();
+      cancelAnimationFrame(resizeFrame);
       themeObserver.disconnect();
-      window.removeEventListener("resize", start);
+      window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       wide.removeEventListener("change", start);
       still.removeEventListener("change", start);

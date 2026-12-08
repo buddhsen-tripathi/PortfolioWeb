@@ -12,7 +12,7 @@ import SunIcon from "@/components/icons/sun";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { vibrateLight } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
-import { siteConfig, type SiteConfig } from "@/site.config";
+import type { SiteConfig } from "@/site.config";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -93,12 +93,12 @@ function RepoButton({ repo, stars }: { repo: string; stars: number | null }) {
 
 export default function SiteHeader({
   repoStars = null,
-  links = siteConfig.nav,
-  repo = siteConfig.repo,
+  links,
+  repo,
 }: {
   repoStars?: number | null;
-  links?: SiteConfig["nav"];
-  repo?: string;
+  links: SiteConfig["nav"];
+  repo: string;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -169,18 +169,20 @@ export default function SiteHeader({
           </div>
         </div>
 
-        {/* Mobile menu: expands the header itself, pushing the page down. */}
+        {/* Mobile menu: drops down over the (dimmed) page instead of pushing it down,
+            so opening it doesn't re-lay out the page every frame. The reveal is a clip-path,
+            the links fade and slide; nothing animates layout or blur. */}
         <AnimatePresence initial={false}>
           {open && (
             <motion.nav
               id="mobile-nav"
               aria-label="Main"
               key="mobile-nav"
-              initial={{ height: 0 }}
-              animate={{ height: "auto" }}
-              exit={{ height: 0 }}
-              transition={{ duration: 0.32, ease }}
-              className="overflow-hidden sm:hidden"
+              initial={{ clipPath: "inset(0 0 100% 0)" }}
+              animate={{ clipPath: "inset(0 0 0% 0)" }}
+              exit={{ clipPath: "inset(0 0 100% 0)" }}
+              transition={{ duration: 0.28, ease }}
+              className="bg-surface border-border absolute inset-x-0 top-full border-b border-dashed sm:hidden"
             >
               <motion.ul
                 className="border-border flex flex-col border-t border-dashed px-6 py-3"
@@ -196,8 +198,8 @@ export default function SiteHeader({
                   <motion.li
                     key={link.path}
                     variants={{
-                      hidden: { opacity: 0, y: -6, filter: "blur(2px)" },
-                      shown: { opacity: 1, y: 0, filter: "blur(0px)" },
+                      hidden: { opacity: 0, y: -6 },
+                      shown: { opacity: 1, y: 0 },
                     }}
                     transition={{ duration: 0.22, ease }}
                   >

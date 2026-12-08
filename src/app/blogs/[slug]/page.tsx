@@ -126,8 +126,8 @@ export default async function BlogPost({ params }) {
                 src={cover}
                 alt={data.title}
                 fill
-                unoptimized
-                priority
+                preload
+                sizes="(max-width: 768px) 100vw, 720px"
                 className="object-cover"
               />
             </div>

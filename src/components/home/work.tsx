@@ -27,6 +27,7 @@ export default async function Work() {
             key={project.title}
             project={project}
             stars={stars[i]}
+            eager={i === 0}
             wide={featured.length % 2 === 1 && i === featured.length - 1}
           />
         ))}

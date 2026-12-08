@@ -5,7 +5,7 @@ import { ArrowUpRight, CalendarDays, Check, Copy, FileText, Mail } from "lucide-
 import { toast } from "sonner";
 import { copyText } from "@/lib/copy";
 import { vibrateLight } from "@/lib/haptics";
-import { siteConfig, type SiteConfig } from "@/site.config";
+import type { SiteConfig } from "@/site.config";
 import Section from "@/components/site/section";
 
 const cell =
@@ -19,13 +19,13 @@ const hatch =
 const COLUMNS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" };
 
 export default function Contact({
-  contact = siteConfig.contact,
-  title = siteConfig.home.sections.contact.title,
-  copy = siteConfig.home.contact,
+  contact,
+  title,
+  copy,
 }: {
-  contact?: SiteConfig["contact"];
-  title?: string;
-  copy?: string;
+  contact: SiteConfig["contact"];
+  title: string;
+  copy: string;
 }) {
   const [copied, setCopied] = useState(false);
   const { email, calUrl, resumeUrl } = contact;

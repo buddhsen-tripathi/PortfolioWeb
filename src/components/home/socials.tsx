@@ -10,7 +10,6 @@ import { vibrateLight } from "@/lib/haptics";
 import { getSocials, type SocialLink, type SocialPlatform } from "@/lib/socials";
 import { cn } from "@/lib/utils";
 import Section from "@/components/site/section";
-import { siteConfig } from "@/site.config";
 
 /* Platforms /api/socials returns profile data for; others get no hover card. */
 const PREVIEWABLE = new Set<SocialPlatform>(["github", "twitter", "linkedin", "leetcode", "tryhackme", "codeforces"]);
@@ -168,8 +167,8 @@ function SocialCell({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            style={{ position: "fixed", left: sx, top: sy, zIndex: 60 }}
-            className="pointer-events-none hidden w-80 overflow-hidden rounded-xl border border-border bg-popover/90 p-4 shadow-2xl backdrop-blur-xl md:block"
+            style={{ position: "fixed", left: 0, top: 0, x: sx, y: sy, zIndex: 60 }}
+            className="pointer-events-none hidden w-80 overflow-hidden rounded-xl border border-border bg-popover p-4 shadow-2xl md:block"
           >
             <ProfileCard data={data} loading={loading} fallbackAvatar={fallbackAvatar} />
           </motion.div>
@@ -183,20 +182,20 @@ function SocialCell({
       {body}
     </a>
   ) : (
-    <button type="button" onClick={copyHandle} aria-label={`Copy ${social.label} username ${social.handle}`} {...shared}>
+    <button type="button" onClick={copyHandle} aria-label={`${social.label} ${social.handle}, copy username`} {...shared}>
       {body}
     </button>
   );
 }
 
 export default function Socials({
-  socialsMap = siteConfig.socials,
-  title = siteConfig.home.sections.socials.title,
-  fallbackAvatar = siteConfig.identity.photo.dark,
+  socialsMap,
+  title,
+  fallbackAvatar,
 }: {
-  socialsMap?: Record<SocialPlatform, string>;
-  title?: string;
-  fallbackAvatar?: string;
+  socialsMap: Record<SocialPlatform, string>;
+  title: string;
+  fallbackAvatar: string;
 }) {
   const socials = useMemo(() => getSocials("size-4", socialsMap), [socialsMap]);
   const [profiles, setProfiles] = useState<Partial<Record<SocialPlatform, Profile>>>({});

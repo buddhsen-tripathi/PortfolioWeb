@@ -13,7 +13,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -36,45 +35,6 @@ export type CodeBlockProps = Omit<ComponentProps<"div">, "children"> & {
   highlightLines?: number[];
 };
 
-function resolvePageMode(): "dark" | "light" {
-  const root = document.documentElement;
-  if (
-    root.classList.contains("dark") ||
-    root.getAttribute("data-theme") === "dark"
-  ) {
-    return "dark";
-  }
-  if (
-    root.classList.contains("light") ||
-    root.getAttribute("data-theme") === "light"
-  ) {
-    return "light";
-  }
-  if (typeof window.matchMedia !== "function") return "dark";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-function subscribeToPageMode(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class", "data-theme"],
-  });
-  const media =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-color-scheme: dark)")
-      : null;
-  media?.addEventListener?.("change", onChange);
-
-  return () => {
-    observer.disconnect();
-    media?.removeEventListener?.("change", onChange);
-  };
-}
-
-const serverMode = () => "dark" as const;
 
 function hexToHsl(hex: string): [number, number, number] {
   let value = hex.replace("#", "");
@@ -204,6 +164,29 @@ function buildTheme(accent: string, mode: "dark" | "light") {
   return { colors, theme };
 }
 
+type BuiltTheme = ReturnType<typeof buildTheme>;
+
+/*
+ * For mode "auto": every color becomes `light-dark(light, dark)`. The theme
+ * script sets `color-scheme` on <html> before first paint, so the browser picks
+ * the right side itself. The server HTML is already correct for both themes,
+ * and nothing flips or re-renders when the page loads or the theme changes.
+ */
+function adaptiveTheme(light: BuiltTheme, dark: BuiltTheme): BuiltTheme {
+  const both = (l?: string, d?: string) => (l && d && l !== d ? `light-dark(${l}, ${d})` : (d ?? l));
+  const colors = Object.fromEntries(
+    Object.entries(dark.colors).map(([key, d]) => [key, both(light.colors[key as keyof typeof light.colors], d)]),
+  ) as BuiltTheme["colors"];
+  const theme: PrismTheme = {
+    plain: { ...dark.theme.plain, color: both(light.theme.plain.color, dark.theme.plain.color) },
+    styles: dark.theme.styles.map((rule, i) => ({
+      ...rule,
+      style: { ...rule.style, color: both(light.theme.styles[i]?.style.color, rule.style.color) },
+    })),
+  };
+  return { colors, theme };
+}
+
 function CopyButton({
   code,
   floating = false,
@@ -324,17 +307,14 @@ export function CodeBlock({
   style,
   ...props
 }: CodeBlockProps) {
-  const pageMode = useSyncExternalStore(
-    subscribeToPageMode,
-    resolvePageMode,
-    serverMode,
-  );
   const safeLanguage =
     typeof language === "string" && language ? language : "text";
-  const safeMode = mode === "light" || mode === "dark" ? mode : pageMode;
   const { colors, theme } = useMemo(
-    () => buildTheme(accent, safeMode),
-    [accent, safeMode],
+    () =>
+      mode === "light" || mode === "dark"
+        ? buildTheme(accent, mode)
+        : adaptiveTheme(buildTheme(accent, "light"), buildTheme(accent, "dark")),
+    [accent, mode],
   );
   const trimmed = useMemo(() => code.replace(/^\n+/, "").trimEnd(), [code]);
   const highlighted = useMemo(

@@ -4,18 +4,18 @@ import { useEffect } from "react";
 import Image from "next/image";
 import IconTelescopeTripod from "@/components/icons/telescope-tripod";
 import { useViews } from "@/components/blog/views-context";
-import { siteConfig, type SiteConfig } from "@/site.config";
+import type { SiteConfig } from "@/site.config";
 
 const SITE_VISITORS_SLUG = "_site_visitors";
 
 const Footer = ({
-  name = siteConfig.identity.name,
-  footerQuote = siteConfig.assets.footerQuote,
-  footerArt = siteConfig.assets.footerArt,
+  name,
+  footerQuote,
+  footerArt,
 }: {
-  name?: string;
-  footerQuote?: string;
-  footerArt?: SiteConfig["assets"]["footerArt"];
+  name: string;
+  footerQuote: string;
+  footerArt: SiteConfig["assets"]["footerArt"];
 }) => {
   const { getViews, incrementViews } = useViews();
   const visitorCount = getViews(SITE_VISITORS_SLUG);

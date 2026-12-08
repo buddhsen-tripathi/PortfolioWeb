@@ -68,7 +68,7 @@ export default function ProjectHero({
             src={preview}
             alt={`${title} screenshot`}
             fill
-            priority
+            fetchPriority="high"
             sizes="(max-width: 640px) 100vw, 520px"
             className={previewDark ? "object-cover object-top dark:hidden" : "object-cover object-top"}
           />
@@ -77,7 +77,7 @@ export default function ProjectHero({
               src={previewDark}
               alt={`${title} screenshot`}
               fill
-              priority
+              fetchPriority="high"
               sizes="(max-width: 640px) 100vw, 520px"
               className="hidden object-cover object-top dark:block"
             />

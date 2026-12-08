@@ -40,7 +40,6 @@ export default function BlogCard({ post, wide = false, className }: { post: Post
               src={post.cover}
               alt={post.title}
               fill
-              unoptimized
               sizes="(max-width: 640px) 100vw, 420px"
               className="object-cover transition-transform duration-300 group-hover:scale-[1.015]"
             />
