@@ -3,6 +3,8 @@ import { siteConfig, type SiteConfig } from "@/site.config";
 
 interface BuildMetadataInput {
   title?: string;
+  /** Replaces `title` exactly as written: the site's title template (" | Your Name") isn't added. */
+  seoTitle?: string;
   description?: string;
   path?: string;
   image?: string;
@@ -15,6 +17,7 @@ interface BuildMetadataInput {
  */
 export function buildMetadata({
   title,
+  seoTitle,
   description,
   path = "",
   image,
@@ -22,13 +25,13 @@ export function buildMetadata({
 }: BuildMetadataInput = {}): Metadata {
   const { contact, seo, assets, identity } = config;
   const url = `${contact.url}${path}`;
-  const pageTitle = title ?? seo.defaultTitle;
-  const fullTitle = title ? `${title} - ${identity.name}` : seo.defaultTitle;
+  // Social cards get the same title as the browser tab (layout.tsx applies the template there).
+  const fullTitle = seoTitle ?? (title ? seo.titleTemplate.replace("%s", title) : seo.defaultTitle);
   const pageDescription = description ?? seo.defaultDescription;
   const pageImage = image ?? assets.ogImage;
 
   return {
-    title: pageTitle,
+    title: seoTitle ? { absolute: seoTitle } : (title ?? seo.defaultTitle),
     description: pageDescription,
     alternates: { canonical: url },
     openGraph: {

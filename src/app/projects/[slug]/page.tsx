@@ -48,6 +48,7 @@ export async function generateMetadata({ params }) {
   const { project } = found;
   return buildMetadata({
     title: project.title,
+    seoTitle: project.seoTitle,
     description: project.description,
     path: projectPath(project),
     image: project.preview,

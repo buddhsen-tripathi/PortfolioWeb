@@ -55,6 +55,12 @@ export type ProjectImpact = {
 
 export type ProjectEntry = {
   title: string;
+  /**
+   * Title for search results, the browser tab and link previews, used exactly as written
+   * (your name isn't added), e.g. "Acme | Open-Source Log Search". Defaults to
+   * "<title> | <your name>"; the page heading always shows `title`.
+   */
+  seoTitle?: string;
   /** URL segment for /projects/<slug>. Defaults to the title, lowercased and hyphenated. */
   slug?: string;
   featured?: boolean;
@@ -137,7 +143,8 @@ export interface SiteConfig {
     };
   };
   pages: {
-    projects: { title: string; description: string; intro: string };
+    /** `seoTitle` replaces "<title> | <your name>" in search results, the tab and link previews, exactly as written. */
+    projects: { title: string; seoTitle?: string; description: string; intro: string };
     experience: { title: string; description: string; intro: string };
     hackathons: { title: string; description: string; intro: string };
     blogs: { title: string; description: string; intro: string };

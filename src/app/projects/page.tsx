@@ -10,6 +10,7 @@ export async function generateMetadata() {
   const config = await getSiteConfig();
   return buildMetadata({
     title: config.pages.projects.title,
+    seoTitle: config.pages.projects.seoTitle,
     description: config.pages.projects.description,
     path: "/projects",
     config,
