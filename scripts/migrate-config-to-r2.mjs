@@ -5,12 +5,16 @@
 //   bun run migrate:config            # Uploads src/site.config.local.ts (or src/site.config.ts) to R2
 //   bun run migrate:config -- --dry   # Preview the JSON payload without uploading
 //   bun run migrate:config -- --pull  # Pull config/site.config.json from R2 into local override files
+//
+// After an upload, tells search engines which pages the change touches through
+// IndexNow (scripts/lib/indexnow.mjs).
 
 import { config } from "dotenv";
 import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { notifyIndexNow, projectSlug } from "./lib/indexnow.mjs";
 
 config({ path: ".env.local" });
 
@@ -59,6 +63,58 @@ function createS3Client() {
   });
 
   return { s3, BUCKET };
+}
+
+// Config lists that have their own page. A section whose list is empty has no page.
+const SECTION_PAGES = {
+  projects: "/projects",
+  experiences: "/experience",
+  hackathons: "/hackathons",
+  research: "/research",
+  writing: "/blogs",
+};
+
+// Config that only the home page shows.
+const HOME_ONLY = new Set(["home", "socialPreviews"]);
+
+/*
+ * The pages a config change touches. The home page shows a bit of everything,
+ * and anything else outside the section lists (name, nav, SEO, ...) appears on
+ * every page, so it touches all the top-level pages. Each project also has its own page.
+ */
+function changedPages(before, after) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+    (key) => !same(before[key], after[key])
+  );
+  if (changed.length === 0) return [];
+
+  const sitewide = changed.some((key) => !(key in SECTION_PAGES) && !HOME_ONLY.has(key));
+  const pages = new Set(["/"]);
+  for (const [key, page] of Object.entries(SECTION_PAGES)) {
+    const exists = !Array.isArray(after[key]) || after[key].length > 0;
+    if (changed.includes(key) || (sitewide && exists)) pages.add(page);
+  }
+
+  if (changed.includes("projects")) {
+    const bySlug = (list = []) => new Map(list.map((project) => [projectSlug(project), project]));
+    const old = bySlug(before.projects);
+    const now = bySlug(after.projects);
+    for (const slug of new Set([...old.keys(), ...now.keys()])) {
+      if (!same(old.get(slug), now.get(slug))) pages.add(`/projects/${slug}`);
+    }
+  }
+  return [...pages];
+}
+
+async function readPublished(s3, BUCKET) {
+  try {
+    const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: CONFIG_KEY }));
+    return JSON.parse(await res.Body.transformToString());
+  } catch (err) {
+    if (err.name === "NoSuchKey" || err.$metadata?.httpStatusCode === 404) return {};
+    throw err;
+  }
 }
 
 async function writeLocalOverride(parsed) {
@@ -136,6 +192,7 @@ async function pushToR2() {
 
   const { s3, BUCKET } = createS3Client();
   console.log(`R2 migrate config (${sourceLabel}) → bucket=${BUCKET} key=${CONFIG_KEY}\n`);
+  const published = await readPublished(s3, BUCKET);
 
   await s3.send(
     new PutObjectCommand({
@@ -152,6 +209,9 @@ async function pushToR2() {
 
   console.log(`up     ${CONFIG_KEY} (${Buffer.byteLength(body)} bytes)`);
   console.log(`saved  src/site.config.local.json (${Buffer.byteLength(body)} bytes)`);
+
+  const pages = changedPages(published, siteConfig);
+  if (pages.length) await notifyIndexNow(siteConfig.contact?.url, pages);
 }
 
 async function main() {

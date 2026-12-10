@@ -4,7 +4,8 @@
 //
 // Uploads a file when it's new or its content changed, and skips any file that
 // still has `draft: true` in its frontmatter, so an unreviewed AI draft can't
-// be published by accident.
+// be published by accident. Then tells search engines about the changed project
+// pages through IndexNow (scripts/lib/indexnow.mjs).
 //
 // Usage:
 //   bun run migrate:projects           # upload new and changed write-ups
@@ -17,6 +18,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import { notifyIndexNow, resolveSiteUrl } from "./lib/indexnow.mjs";
 
 config({ path: ".env.local" });
 
@@ -67,6 +69,7 @@ async function main() {
 
   console.log(`R2 migrate project write-ups → bucket=${BUCKET} prefix=${PREFIX} dry=${DRY}\n`);
   const stats = { uploaded: 0, same: 0, drafts: 0, errors: 0 };
+  const published = [];
 
   for (const file of files) {
     const key = `${PREFIX}${file}`;
@@ -92,6 +95,7 @@ async function main() {
       }
       console.log(`${DRY ? "dry   " : "up    "} ${key}`);
       stats.uploaded++;
+      published.push(`/projects/${file.replace(/\.mdx$/, "")}`);
     } catch (err) {
       console.error(`ERR    ${key}: ${err.message}`);
       stats.errors++;
@@ -101,6 +105,7 @@ async function main() {
   console.log(
     `\n${stats.uploaded} ${DRY ? "to upload" : "uploaded"}, ${stats.same} unchanged, ${stats.drafts} drafts held back, ${stats.errors} errors`
   );
+  if (published.length) await notifyIndexNow(await resolveSiteUrl(s3, BUCKET), published, { dry: DRY });
   if (stats.errors) process.exit(1);
 }
 

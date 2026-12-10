@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Uploads MDX blog posts from src/app/blogs/posts/ to Cloudflare R2 under
 // the `blogs/` prefix. Idempotent — skips objects that already exist
-// (use --force to re-upload edited posts). Use --dry to preview.
+// (use --force to re-upload edited posts). Use --dry to preview. Then tells
+// search engines about the uploaded posts through IndexNow (scripts/lib/indexnow.mjs).
 
 import { config } from "dotenv";
 import {
@@ -12,6 +13,7 @@ import {
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { notifyIndexNow, resolveSiteUrl } from "./lib/indexnow.mjs";
 
 config({ path: ".env.local" });
 
@@ -85,6 +87,7 @@ async function main() {
 
   const stats = { uploaded: 0, skipped: 0, errors: 0 };
   const errors = [];
+  const published = [];
 
   for (const fileName of posts) {
     const key = `${BLOG_PREFIX}${fileName}`;
@@ -99,6 +102,7 @@ async function main() {
     if (DRY) {
       console.log(`dry    ${key}`);
       stats.uploaded++;
+      published.push(fileName);
       continue;
     }
 
@@ -114,6 +118,7 @@ async function main() {
       );
       console.log(`up     ${key}`);
       stats.uploaded++;
+      published.push(fileName);
     } catch (err) {
       console.error(`ERR    ${key}: ${err.message}`);
       stats.errors++;
@@ -126,6 +131,12 @@ async function main() {
   console.log(`uploaded:        ${stats.uploaded}${DRY ? " (dry-run)" : ""}`);
   console.log(`skipped (exist): ${stats.skipped}`);
   console.log(`errors:          ${stats.errors}`);
+
+  if (published.length) {
+    // The blog index and the home page list the newest posts too.
+    const posts = published.map((f) => `/blogs/${f.replace(/\.mdx?$/, "")}`);
+    await notifyIndexNow(await resolveSiteUrl(s3, BUCKET), ["/", "/blogs", ...posts], { dry: DRY });
+  }
 
   if (errors.length) {
     console.error("\nFailures:");

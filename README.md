@@ -165,6 +165,7 @@ Everything search engines and social apps see comes from your config:
 - Every page has Open Graph and Twitter cards. Without your own `assets.ogImage` and `assets.favicon`, the site draws a social card (`/brand/og`) and a monogram icon (`/brand/icon.svg`) from your name, title and theme color.
 - The web manifest uses your name, icon and theme color.
 - Images load from the hosts your config points at, so `next.config.mjs` needs no edits.
+- With `INDEXNOW_KEY` set, the `migrate:blogs`, `migrate:projects` and `migrate:config` uploads tell [IndexNow](https://www.indexnow.org) search engines (Bing, Yandex, Seznam, Naver and others, not Google) which pages changed, so they recrawl them soon. Make a key with `openssl rand -hex 16`, set it where the site runs and in `.env.local`, and redeploy; the site serves it at `/indexnow-key.txt` for the engines to check.
 
 ## Configuration
 
@@ -288,6 +289,8 @@ All of them are optional for local development. Copy `.env.example` to `.env.loc
 | `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL` | `bun run draft:projects` only |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics |
 | `SITE_CONFIG_SOURCE` | Set to `local` in development to preview your local config over R2 |
+| `INDEXNOW_KEY` | Tells search engines about published changes (see [SEO](#seo)). Set the same value on the host and in `.env.local` |
+| `SITE_URL` | For the IndexNow notice only: your site's address, if it differs from `contact.url` |
 
 Supabase needs a `views` table (`slug text primary key`, `count int`) with an `increment_view_count(post_slug text)` function, and a `newsletter_subscribers` table (`email text primary key`). The footer visitor count is a row in `views` with the slug `_site_visitors`.
 
