@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { GraduationCap, MapPin } from "lucide-react";
-import SeikoWatchModal from "@/components/watch-modal";
 import type { SiteConfig } from "@/site.config";
 
 /*
@@ -33,27 +32,13 @@ function LocalTime({ timeZone }: { timeZone: string }) {
     return () => window.clearInterval(id);
   }, [formatter]);
 
+  if (!now) return null;
   return (
     <>
       <span aria-hidden className="text-border">
         ·
       </span>
-      {/* The time is only known in the browser; hold its place so the row doesn't shift when it appears. */}
-      {!now ? (
-        <span aria-hidden className="invisible tabular-nums">
-          12:00 PM EST
-        </span>
-      ) : (
-        <SeikoWatchModal>
-          <button
-            type="button"
-            aria-label={`${now}, open the analog watch`}
-            className="hover:text-foreground cursor-pointer tabular-nums transition-colors"
-          >
-            {now}
-          </button>
-        </SeikoWatchModal>
-      )}
+      <span className="tabular-nums">{now}</span>
     </>
   );
 }
@@ -138,12 +123,15 @@ export default function Hero({
             {home.headline}
           </p>
 
-          <p
+          {/* A blank line in the summary starts a new paragraph. */}
+          <div
             {...rise(0.18)}
-            className="animate-rise text-muted-foreground mt-4 max-w-xl text-[15px] leading-relaxed text-balance"
+            className="animate-rise text-muted-foreground mt-4 max-w-xl space-y-3 text-[15px] leading-relaxed text-pretty"
           >
-            {home.summary}
-          </p>
+            {home.summary.split(/\n\s*\n/).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
 
           <div
             {...rise(0.24)}

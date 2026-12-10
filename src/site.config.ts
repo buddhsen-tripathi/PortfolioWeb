@@ -124,6 +124,7 @@ export interface SiteConfig {
   home: {
     greeting: string;
     headline: string;
+    /** Intro text under the headline. Separate paragraphs with a blank line. */
     summary: string;
     contact: string;
     sections: {
