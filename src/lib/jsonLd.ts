@@ -27,6 +27,7 @@ export function getPersonSchema(config: SiteConfig = siteConfig) {
       url: identity.affiliation.url,
     },
     homeLocation: { "@type": "Place", name: identity.location.label },
+    ...(identity.knowsAbout?.length ? { knowsAbout: identity.knowsAbout } : {}),
     sameAs: getSocials("size-4", socials).flatMap((s) => (s.url ? [s.url] : [])),
   };
 }

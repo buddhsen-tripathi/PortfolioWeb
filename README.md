@@ -161,7 +161,7 @@ Everything search engines and social apps see comes from your config:
 
 - Page titles and descriptions use `seo` and each page's entry in `pages`.
 - The canonical URL, sitemap (`/sitemap.xml`), `robots.txt`, RSS feed (`/feed.xml`) and JSON-LD use `contact.url`.
-- Your `Person` schema links every social profile you fill in. Projects, posts and breadcrumbs get their own structured data.
+- Your `Person` schema links every social profile you fill in, and lists the topics in `identity.knowsAbout` (keep those to what the site visibly backs up). Projects, posts and breadcrumbs get their own structured data.
 - Every page has Open Graph and Twitter cards. Without your own `assets.ogImage` and `assets.favicon`, the site draws a social card (`/brand/og`) and a monogram icon (`/brand/icon.svg`) from your name, title and theme color.
 - The web manifest uses your name, icon and theme color.
 - Images load from the hosts your config points at, so `next.config.mjs` needs no edits.

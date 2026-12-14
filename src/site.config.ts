@@ -118,6 +118,11 @@ export interface SiteConfig {
     title: string;
     tagline: string;
     bio: string;
+    /**
+     * Topics you work in, for search engines (schema.org `knowsAbout` on your Person).
+     * List only what the site visibly backs up, e.g. ["Distributed Systems", "PostgreSQL"].
+     */
+    knowsAbout?: string[];
     location: {
       label: string;
       timeZone: string;
