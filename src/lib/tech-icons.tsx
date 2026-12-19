@@ -49,6 +49,8 @@ import {
   SiJavascript,
   SiHtml5,
   SiCss,
+  SiSwift,
+  SiApple,
 } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
 import { VscAzure } from "react-icons/vsc";
@@ -165,6 +167,9 @@ const TECH_META = {
   XGBoost: { Icon: Cpu, color: "#1A9A5B" },
   CatBoost: { Icon: Cpu, color: "#FFCC00" },
   Pandas: { Icon: Database, color: "#150458" },
+  Swift: { Icon: SiSwift, color: "#F05138" },
+  SwiftUI: { Icon: SiSwift, color: "#007AFF" },
+  CoreML: { Icon: SiApple, adaptive: true },
 };
 
 const DEFAULT = { Icon: Code2, adaptive: true };
