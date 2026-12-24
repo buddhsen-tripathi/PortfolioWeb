@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import BlogCard, { type Post as CardPost } from "@/components/blog/blog-card";
 import Section from "@/components/site/section";
 import { getAllBlogPostsFromS3 } from "@/lib/r2Client";
 
@@ -9,11 +8,12 @@ interface RelatedPostsProps {
   limit?: number;
 }
 
-type Post = { slug: string; title: string; date: string; excerpt?: string; type?: string };
+type Post = CardPost & { type?: string };
 
 // Server component. Prefers posts of the same `type`, falls back to recency.
+// Shows them as cover cards, two side by side from `sm` up.
 // Renders nothing if there are no other posts.
-export default async function RelatedPosts({ currentSlug, currentType, limit = 3 }: RelatedPostsProps) {
+export default async function RelatedPosts({ currentSlug, currentType, limit = 2 }: RelatedPostsProps) {
   const all: Post[] = await getAllBlogPostsFromS3();
   const others = all.filter((p) => p.slug !== currentSlug);
   const sameType = currentType ? others.filter((p) => p.type === currentType) : [];
@@ -23,30 +23,15 @@ export default async function RelatedPosts({ currentSlug, currentType, limit = 3
 
   return (
     <Section id="more-posts" title="Keep reading" more={{ href: "/blogs", label: "All posts" }}>
-      <ul className="py-2">
-        {picks.map((post) => (
-          <li key={post.slug}>
-            <Link
-              href={`/blogs/${post.slug}`}
-              className="group relative flex items-start gap-4 px-6 py-3.5 outline-none focus-visible:bg-muted/30"
-            >
-              <span className="hatch pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <span className="relative hidden w-20 shrink-0 pt-0.5 font-mono text-[11px] text-muted-foreground sm:block">
-                {post.date}
-              </span>
-              <span className="relative flex min-w-0 flex-col gap-1">
-                <span className="text-sm font-medium leading-snug">{post.title}</span>
-                {post.excerpt && (
-                  <span className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-                    {post.excerpt}
-                  </span>
-                )}
-              </span>
-              <ArrowRight className="relative ml-auto mt-0.5 size-3.5 shrink-0 text-muted-foreground/50 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-brand" />
-            </Link>
-          </li>
+      <div className="grid sm:grid-cols-2">
+        {picks.map((post, i) => (
+          <BlogCard
+            key={post.slug}
+            post={{ slug: post.slug, title: post.title, date: post.date, excerpt: post.excerpt, cover: post.cover }}
+            wide={picks.length % 2 === 1 && i === picks.length - 1}
+          />
         ))}
-      </ul>
+      </div>
     </Section>
   );
 }
