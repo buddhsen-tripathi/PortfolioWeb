@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { SiDevpost, SiYoutube } from "react-icons/si";
@@ -8,6 +9,7 @@ import Section from "@/components/site/section";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
 import { hasSection } from "@/lib/sections";
+import { medal, placementSummary, rank } from "@/lib/hackathons";
 import type { HackathonEntry, RichTextSegment } from "@/site.config";
 import { TechBadge } from "@/lib/tech-icons";
 import { cn } from "@/lib/utils";
@@ -27,29 +29,16 @@ export const revalidate = 3600;
 type Hackathon = HackathonEntry;
 type Segment = RichTextSegment;
 
-/* 1.5 keeps a track prize beside the firsts in sorted lists. The page groups it on its own. */
-const rank = (placement: string) => {
-  const place = parseInt(placement, 10);
-  if (!Number.isNaN(place)) return place;
-  if (placement.startsWith("Winner")) return 1.5;
-  return 99;
-};
-
-const isWin = (placement: string) => rank(placement) === 1 || placement.startsWith("Winner");
-
-const medal: Record<number, string> = {
-  1: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  1.5: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  2: "border-zinc-400/40 bg-zinc-400/10 text-zinc-600 dark:text-zinc-300",
-  3: "border-orange-700/40 bg-orange-700/10 text-orange-700 dark:text-orange-400",
-};
-
+/* Track prizes and finalists share the last section, track prizes first. */
 const groups = [
-  { rank: 1, id: "first", title: "First place" },
-  { rank: 2, id: "second", title: "Second place" },
-  { rank: 3, id: "third", title: "Third place" },
-  { rank: 1.5, id: "track-wins", title: "Track wins" },
+  { ranks: [1], id: "first", title: "First place" },
+  { ranks: [2], id: "second", title: "Second place" },
+  { ranks: [3], id: "third", title: "Third place" },
+  { ranks: [1.5, 4], id: "track-wins", title: "Track wins & finalists" },
 ];
+
+/* Deploy hosts: a link to one of these is the live product. */
+const LIVE_HOSTS = [".vercel.app", ".workers.dev", ".pages.dev", ".netlify.app", ".github.io", ".fly.dev", ".onrender.com"];
 
 function linkMeta(url: string) {
   const host = (() => {
@@ -67,6 +56,8 @@ function linkMeta(url: string) {
     return { label: "Post", icon: <LinkedinIcon aria-hidden className="size-3.5" /> };
   if (host === "youtu.be" || host === "youtube.com")
     return { label: "Demo", icon: <SiYoutube aria-hidden focusable="false" className="size-3.5" /> };
+  if (LIVE_HOSTS.some((suffix) => host.endsWith(suffix)))
+    return { label: "Live", icon: <ArrowUpRight aria-hidden className="size-3.5" /> };
   if (host === "mlh.com")
     return { label: "MLH", icon: <ArrowUpRight aria-hidden className="size-3.5" /> };
   return { label: "Event", icon: <ArrowUpRight aria-hidden className="size-3.5" /> };
@@ -81,7 +72,7 @@ function Entry({ h }: { h: Hackathon }) {
       <div className="flex items-start gap-3">
         <span
           className={cn(
-            "mt-0.5 min-w-11 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[11px] font-medium",
+            "mt-0.5 w-16 shrink-0 rounded border px-1 py-0.5 text-center font-mono text-[11px] font-medium",
             medal[rank(h.placement)],
           )}
         >
@@ -105,7 +96,7 @@ function Entry({ h }: { h: Hackathon }) {
         </div>
       </div>
 
-      <p className="text-muted-foreground mt-4 text-[14px] leading-relaxed sm:pl-14">
+      <p className="text-muted-foreground mt-4 text-[14px] leading-relaxed sm:pl-19">
         {Array.isArray(body)
           ? body.map((seg, i) =>
               seg.bold ? (
@@ -119,7 +110,7 @@ function Entry({ h }: { h: Hackathon }) {
           : body}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:pl-14">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:pl-19">
         <div className="flex min-w-0 flex-wrap gap-1">
           {h.techstacks.map((tech) => (
             <TechBadge key={tech} name={tech} />
@@ -151,7 +142,7 @@ export default async function HackathonsPage() {
   const config = await getSiteConfig();
   if (!hasSection(config, "/hackathons")) notFound();
   const hackathons = config.hackathons;
-  const wins = hackathons.filter((h) => isWin(h.placement)).length;
+  const summary = placementSummary(hackathons.map((h) => h.placement));
 
   return (
     <>
@@ -160,14 +151,19 @@ export default async function HackathonsPage() {
         description={config.pages.hackathons.intro}
         meta={
           <>
-            <span>{hackathons.length} podiums</span>
-            <span aria-hidden>·</span>
-            <span>{wins} wins</span>
+            {summary.map((part, i) => (
+              <Fragment key={part}>
+                {i > 0 && <span aria-hidden>·</span>}
+                <span>{part}</span>
+              </Fragment>
+            ))}
           </>
         }
       />
-      {groups.map(({ rank: r, id, title }) => {
-        const items = hackathons.filter((h) => rank(h.placement) === r);
+      {groups.map(({ ranks, id, title }) => {
+        const items = hackathons
+          .filter((h) => ranks.includes(rank(h.placement)))
+          .sort((a, b) => rank(a.placement) - rank(b.placement));
         if (!items.length) return null;
         return (
           <Section
