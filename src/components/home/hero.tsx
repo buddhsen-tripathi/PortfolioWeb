@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { GraduationCap, MapPin } from "@/components/icons/glass-icons";
+import type { IntroScene as Scene } from "@/lib/intro-scene";
 import type { SiteConfig } from "@/site.config";
+import IntroScene from "./intro-scene";
 
 /*
  * The intro's entrance: a CSS animation (`animate-rise` in globals.css), so the
@@ -61,15 +63,20 @@ export default function Hero({
   identity,
   home,
   art,
+  scene,
 }: {
   identity: SiteConfig["identity"];
   home: SiteConfig["home"];
   /** Faint day/night illustration behind the intro. */
   art: SiteConfig["assets"]["introArt"];
+  /** The animated branch; takes the place of `art` when set. */
+  scene?: Scene | null;
 }) {
   return (
     <section id="intro" className="relative isolate scroll-mt-12 px-6 pt-12 pb-2 sm:pt-16">
-      {art && (
+      {scene ? (
+        <IntroScene scene={scene} />
+      ) : art ? (
         // CSS backgrounds, not <img>: the browser finds them as soon as styles apply (a lazy
         // image waits for layout, and this is often the largest thing in view), and with the
         // `dark:` override only the current theme's file is fetched.
@@ -83,7 +90,7 @@ export default function Hero({
           }
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-(image:--intro-art-light) bg-cover bg-[position:75%_0%] bg-no-repeat opacity-40 [mask-image:linear-gradient(to_bottom,black_30%,transparent_85%)] sm:h-80 sm:bg-top dark:bg-(image:--intro-art-dark) dark:opacity-60"
         />
-      )}
+      ) : null}
       {/* Photo comes first so it sits above the text on phones; row-reverse puts it on the right from sm up. */}
       <div className="flex flex-col gap-6 sm:flex-row-reverse sm:items-start sm:justify-between sm:gap-10">
         <div

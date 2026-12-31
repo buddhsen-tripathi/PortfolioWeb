@@ -324,6 +324,98 @@
   opacity: 0.2;
 }
 
+/* The paper branch behind the intro (components/home/intro-scene.tsx). Hidden until its
+   script takes over; without JavaScript it shows, still, after a moment. */
+.intro-scene-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform-origin: 100% 0;
+  transform: scale(0.175);
+  opacity: 0;
+  animation: intro-scene-show 0s 2.5s forwards;
+}
+
+@media (min-width: 40rem) {
+  .intro-scene-stage {
+    transform: scale(0.255);
+  }
+}
+
+.intro-scene[data-state] .intro-scene-stage {
+  opacity: 1;
+  animation: none;
+}
+
+.intro-scene-tree {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 7px 6px rgb(60 30 20 / 0.22));
+}
+
+.dark .intro-scene-tree {
+  filter: drop-shadow(0 7px 6px rgb(0 0 0 / 0.45)) brightness(0.85) saturate(0.9);
+}
+
+.intro-scene-tree img,
+.intro-scene-tree svg,
+.intro-scene-tree [data-hinge] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  user-select: none;
+}
+
+.intro-scene-tree [data-hinge] {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.intro-scene-tree svg {
+  overflow: visible;
+}
+
+.intro-scene-tree path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.intro-scene[data-state="intro"] .intro-scene-branch {
+  animation: intro-scene-fade 0.5s ease-out both;
+}
+
+.intro-scene[data-state="intro"] [data-opener] img {
+  transition: opacity 0.7s ease;
+}
+
+.intro-scene-petals {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+
+.intro-scene-petal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  filter: drop-shadow(0 6px 5px rgb(60 30 20 / 0.16));
+  will-change: transform;
+}
+
+@keyframes intro-scene-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise {
     animation: none;
