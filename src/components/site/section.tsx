@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/glass-icons";
 import { cn } from "@/lib/utils";
 
 interface SectionProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye } from "@/components/icons/glass-icons";
 import { useViews } from "./views-context";
 
 const MAX_LOAD_ATTEMPTS = 3;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play } from "@/components/icons/glass-icons";
 
 function clock(s: number) {
   if (!Number.isFinite(s)) return "0:00";

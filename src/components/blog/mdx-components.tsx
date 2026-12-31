@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/glass-icons";
 import { siteConfig } from "@/site.config";
 import { MdxCodeBlock } from "@/components/blog/code-block";
 

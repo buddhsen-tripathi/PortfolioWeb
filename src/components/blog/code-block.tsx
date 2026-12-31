@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Copy } from "@/components/icons/glass-icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Highlight, type PrismTheme } from "prism-react-renderer";
 import {

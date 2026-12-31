@@ -77,7 +77,7 @@ const nextConfig = {
     allowedDevOrigins: ['192.168.*.*'],
     experimental: {
         inlineCss: true,
-        optimizePackageImports: ['react-icons', 'lucide-react', 'date-fns', 'motion'],
+        optimizePackageImports: ['react-icons', '@hugeicons/core-free-icons', 'date-fns', 'motion'],
     },
     images: {
         minimumCacheTTL: 2592000,

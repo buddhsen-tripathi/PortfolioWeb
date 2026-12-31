@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "motion/react";
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons/glass-icons";
 import GithubIcon from "@/components/icons/github";
 import MoonIcon from "@/components/icons/moon";
 import SunIcon from "@/components/icons/sun";

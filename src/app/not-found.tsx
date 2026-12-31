@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/glass-icons";
 import Section from "@/components/site/section";
 import { getSiteConfig } from "@/lib/r2Client";
 import { hasSection } from "@/lib/sections";

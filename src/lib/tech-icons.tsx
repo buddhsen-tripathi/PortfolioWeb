@@ -54,7 +54,7 @@ import {
 } from "react-icons/si";
 import { FaAws } from "react-icons/fa";
 import { VscAzure } from "react-icons/vsc";
-import { Database, Sparkles, Brain, Boxes, Network, Activity, Code2, Flame, Cpu, Eye, Cloud, Link2, Rocket, Volume2, Plug, Workflow, ShieldCheck, Route, Layers, Container, Music } from "lucide-react";
+import { Database, Sparkles, Brain, Boxes, Network, Activity, Code2, Flame, Cpu, Eye, Cloud, Link2, Rocket, Volume2, Plug, Workflow, ShieldCheck, Route, Layers, Container, Music } from "@/components/icons/glass-icons";
 
 // adaptive => use currentColor (good for monochrome brands so they stay visible in dark/light)
 const TECH_META = {
@@ -80,7 +80,7 @@ const TECH_META = {
   "Node.js": { Icon: SiNodedotjs, color: "#5FA04E" },
   NodeJS: { Icon: SiNodedotjs, color: "#5FA04E" },
 
-  // fallbacks — no Simple Icons entry, pick a thematic lucide icon + brand-ish color
+  // fallbacks — no Simple Icons entry, pick a thematic glass icon + brand-ish color
   Pinecone: { Icon: Database, color: "#6366F1" },
   RAG: { Icon: Sparkles, color: "#A855F7" },
   Mistral: { Icon: Brain, color: "#FA520F" },

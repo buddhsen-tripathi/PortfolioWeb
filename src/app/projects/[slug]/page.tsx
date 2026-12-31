@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import remarkFrontmatter from "remark-frontmatter";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from "@/components/icons/glass-icons";
 import GithubIcon from "@/components/icons/github";
 import { createMdxComponents } from "@/components/blog/mdx-components";
 import PageHeader from "@/components/site/page-header";

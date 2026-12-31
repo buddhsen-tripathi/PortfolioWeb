@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons/glass-icons";
 import ViewCounter from "@/components/blog/view-counter";
 import { cn } from "@/lib/utils";
 

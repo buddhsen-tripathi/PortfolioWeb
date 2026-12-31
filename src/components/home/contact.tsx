@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, CalendarDays, Check, Copy, FileText, Mail } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Copy, FileText, Mail } from "@/components/icons/glass-icons";
 import { toast } from "sonner";
 import { copyText } from "@/lib/copy";
 import { vibrateLight } from "@/lib/haptics";

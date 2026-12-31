@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/glass-icons";
 import { getSiteConfig } from "@/lib/r2Client";
 import { cn } from "@/lib/utils";
 import Section from "@/components/site/section";

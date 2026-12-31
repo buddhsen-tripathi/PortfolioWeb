@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { GraduationCap, MapPin } from "lucide-react";
+import { GraduationCap, MapPin } from "@/components/icons/glass-icons";
 import type { SiteConfig } from "@/site.config";
 
 /*
