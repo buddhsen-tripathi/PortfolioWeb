@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/glass-icons";
 import type { TimelineItem } from "@/lib/projects";
 
 /* Your milestones, oldest first, on a dashed rail. */

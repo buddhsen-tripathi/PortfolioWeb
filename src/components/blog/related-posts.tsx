@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import BlogCard, { type Post as CardPost } from "@/components/blog/blog-card";
 import Section from "@/components/site/section";
 import { getAllBlogPostsFromS3 } from "@/lib/r2Client";
 
@@ -9,11 +8,12 @@ interface RelatedPostsProps {
   limit?: number;
 }
 
-type Post = { slug: string; title: string; date: string; excerpt?: string; type?: string };
+type Post = CardPost & { type?: string };
 
 // Server component. Prefers posts of the same `type`, falls back to recency.
+// Shows them as cover cards, two side by side from `sm` up.
 // Renders nothing if there are no other posts.
-export default async function RelatedPosts({ currentSlug, currentType, limit = 3 }: RelatedPostsProps) {
+export default async function RelatedPosts({ currentSlug, currentType, limit = 2 }: RelatedPostsProps) {
   const all: Post[] = await getAllBlogPostsFromS3();
   const others = all.filter((p) => p.slug !== currentSlug);
   const sameType = currentType ? others.filter((p) => p.type === currentType) : [];
@@ -46,7 +46,7 @@ export default async function RelatedPosts({ currentSlug, currentType, limit = 3
             </Link>
           </li>
         ))}
-      </ul>
+      </div>
     </Section>
   );
 }

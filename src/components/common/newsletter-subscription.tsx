@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "@/components/icons/glass-icons";
 import { cn } from "@/lib/utils";
 
 /* Email capture form. Posts to /api/subscribe; the layout around it is up to the caller. */

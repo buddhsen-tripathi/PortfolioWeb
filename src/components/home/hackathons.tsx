@@ -1,42 +1,25 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/glass-icons";
 import { getSiteConfig } from "@/lib/r2Client";
 import { cn } from "@/lib/utils";
 import Section from "@/components/site/section";
+import { medal, placementSummary, rank } from "@/lib/hackathons";
 
 const SHOWN = 3;
 
-const medal: Record<string, string> = {
-  "1st Place": "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  Winner: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  "2nd Place": "border-zinc-400/40 bg-zinc-400/10 text-zinc-600 dark:text-zinc-300",
-  "3rd Place": "border-orange-700/40 bg-orange-700/10 text-orange-700 dark:text-orange-400",
-};
-
 const firstLink = (link: string | string[]) => (Array.isArray(link) ? link[0] : link);
-
-/* Track prizes follow overall firsts, so the home preview includes them. */
-const rank = (placement: string) => {
-  const place = parseInt(placement, 10);
-  if (!Number.isNaN(place)) return place;
-  if (placement.startsWith("Winner")) return 1.5;
-  return 99;
-};
-
-const isWin = (placement: string) => rank(placement) === 1 || placement.startsWith("Winner");
 
 export default async function Hackathons() {
   const config = await getSiteConfig();
   const hackathons = config.hackathons;
   if (!hackathons.length) return null;
-  /* First places lead, then by placement; config order (newest first) breaks ties. */
+  /* First places lead, track prizes follow them, then by placement; config order (newest first) breaks ties. */
   const ordered = [...hackathons].sort((a, b) => rank(a.placement) - rank(b.placement));
-  const wins = hackathons.filter((h) => isWin(h.placement)).length;
 
   return (
     <Section
       id="hackathons"
       title={config.home.sections.hackathons.title}
-      meta={`${hackathons.length} podiums · ${wins} wins`}
+      meta={placementSummary(hackathons.map((h) => h.placement)).join(" · ")}
       more={
         hackathons.length > SHOWN
           ? { href: "/hackathons", label: `See all ${hackathons.length} hackathons` }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/glass-icons";
 import XTwitterIcon from "@/components/icons/x-twitter";
 import AudioClip from "./audio-clip";
 import { Stage, Stages } from "./stages";

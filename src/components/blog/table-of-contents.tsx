@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/glass-icons";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { cn } from "@/lib/utils";

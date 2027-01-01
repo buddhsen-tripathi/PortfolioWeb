@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search } from "@/components/icons/glass-icons";
 import BlogCard, { type Post } from "@/components/blog/blog-card";
 import { useViews } from "@/components/blog/views-context";
 import { cn } from "@/lib/utils";

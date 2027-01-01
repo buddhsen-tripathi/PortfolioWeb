@@ -183,6 +183,11 @@ export interface SiteConfig {
     footerArt: { light: string; dark: string; width: number; height: number } | null;
     /** A faint illustration behind the intro, in a day and a night version. Null hides it. */
     introArt: { light: string; dark: string } | null;
+    /**
+     * URL of an animated intro scene ('scene.json', with its pieces beside it). It grows in on the
+     * first visit of a session, then sways and drops petals; it replaces introArt. Null keeps introArt.
+     */
+    introScene: string | null;
   };
   socials: Record<SocialPlatform, string>;
   socialPreviews: {
@@ -313,6 +318,7 @@ export const siteConfig: SiteConfig = {
     footerQuote: "See you on the other side of the internet.",
     footerArt: null,
     introArt: null,
+    introScene: null,
   },
 
   // ── Socials ───────────────────────────────────────────────────────────────

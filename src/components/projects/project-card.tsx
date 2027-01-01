@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight, Star } from "@/components/icons/glass-icons";
 import type { ProjectEntry } from "@/site.config";
 import GithubIcon from "@/components/icons/github";
 import { TechBadge } from "@/lib/tech-icons";

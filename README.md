@@ -59,7 +59,7 @@ Step 7: Content, for each section I kept
 - Projects: title, one-line description, link, github ("owner/repo"), techstacks, status (acquired, live, building, research, active or inactive), and category as "Kind · Focus". The kind sorts it into a tab: SaaS/Product, ML/Research, or anything else under Open Source & Tools. Ask which 2 to 4 to feature. For the bigger ones, offer the detail-page extras: role, period ("2024 – 2025"), up to four impact tiles ({ value, label }) with real numbers only, timeline milestones, and screenshots (preview, previewDark).
 - Write-ups: offer to write one per project as src/app/projects/writeups/<slug>.mdx, telling the story: problem, what I built and my part, impact, what I learned. `bun run draft:projects` can draft a "How it works" part from the repo (needs OPENROUTER_API_KEY).
 - Experience: role, company, type (Full-Time, Internship...), location, year as "Mon YYYY - Mon YYYY" or "Mon YYYY - Present", responsibilities (bold the key phrase with { text, bold: true } segments), techstacks, optional logo.
-- Hackathons: title (the project), event, year, placement ("1st Place", "2nd Place", or "Winner, <track>"), location in `college`, body, techstacks, link.
+- Hackathons: title (the project), event, year, placement ("1st Place", "2nd Place", "Winner, <track>" or "Finalist"), location in `college`, body, techstacks, link.
 - Research: title, year, authors, venue, link, description.
 - Blog: posts are MDX files in src/app/blogs/posts/ with frontmatter title, excerpt, date (YYYY-MM-DD), type (technical or personal) and optional cover. Posts published elsewhere go in writing.external. Offer to set up a first post if I want one.
 

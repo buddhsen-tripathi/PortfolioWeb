@@ -7,6 +7,7 @@ import Work from "@/components/home/work";
 import Writing from "@/components/home/writing";
 import SectionIndex from "@/components/site/section-index";
 import { getPostsByType } from "@/app/blogs/utils";
+import { getIntroScene } from "@/lib/intro-scene";
 import { getProfilePageSchema } from "@/lib/jsonLd";
 import { buildMetadata } from "@/lib/metadata";
 import { getSiteConfig } from "@/lib/r2Client";
@@ -25,7 +26,10 @@ export default async function Home() {
   const config = await getSiteConfig();
   const { sections } = config.home;
   // Personal posts stay on /blogs; the home page shows technical writing only.
-  const { technical: posts } = await getPostsByType(config.writing.external);
+  const [{ technical: posts }, scene] = await Promise.all([
+    getPostsByType(config.writing.external),
+    getIntroScene(config.assets.introScene),
+  ]);
 
   return (
     <>
@@ -33,7 +37,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getProfilePageSchema(config)) }}
       />
-      <Hero identity={config.identity} home={config.home} art={config.assets.introArt} />
+      <Hero identity={config.identity} home={config.home} art={config.assets.introArt} scene={scene} />
       <Work />
       <Experience />
       <Hackathons />

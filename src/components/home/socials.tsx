@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy } from "@/components/icons/glass-icons";
 import { toast } from "sonner";
 import LocationIcon from "@/components/icons/location";
 import { copyText } from "@/lib/copy";
